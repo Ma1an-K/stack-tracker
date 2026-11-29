@@ -9,6 +9,10 @@ PWA for tracking home poker games: buy-ins, cash-outs, settlements, leaderboards
 - `npm test`: Vitest unit and component tests
 - `npm run test:db`: Supabase database tests (needs the local Supabase stack)
 
+## Deploys
+
+`main` deploys straight to production on Vercel, but Vercel sometimes misses a push. After pushing `main`, run `scripts/check-deploy.sh`; it says how to start a missed deploy.
+
 ## Agent skills
 
 ### Issue tracker

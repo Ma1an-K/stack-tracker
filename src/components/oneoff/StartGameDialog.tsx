@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { roundToCent } from '@/lib/settlement/settle';
 
 interface StartGameDialogProps {
   mode: 'live' | 'totals' | null;
@@ -49,7 +50,7 @@ export function StartGameDialog({ mode, onOpenChange }: StartGameDialogProps) {
     const result = start({
       mode,
       names: typed,
-      defaultBuyIn: live ? Math.round(amount * 100) / 100 : 0,
+      defaultBuyIn: live ? roundToCent(amount) : 0,
       label: label.trim(),
       currency: currency.trim(),
     });

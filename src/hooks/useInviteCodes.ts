@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { InviteCode } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
@@ -9,13 +9,7 @@ export function useInviteCodes(homegameId: string | undefined) {
   const [inviteCodes, setInviteCodes] = useState<InviteCode[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (homegameId) {
-      fetchInviteCodes();
-    }
-  }, [homegameId]);
-
-  const fetchInviteCodes = async () => {
+  const fetchInviteCodes = useCallback(async () => {
     if (!homegameId) return;
     
     try {
@@ -32,7 +26,13 @@ export function useInviteCodes(homegameId: string | undefined) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [homegameId]);
+
+  useEffect(() => {
+    if (homegameId) {
+      fetchInviteCodes();
+    }
+  }, [homegameId, fetchInviteCodes]);
 
   /** quiet skips the success toast (host setup shows the code itself). */
   const createInviteCode = async (options?: { maxUses?: number; expiresInDays?: number; quiet?: boolean }) => {

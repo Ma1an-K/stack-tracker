@@ -6,6 +6,7 @@ import { Json } from '@/integrations/supabase/types';
 import { ActionError, LiveSession, LiveSessionPlayer, LiveSessionPayment } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
 import { logError } from '@/lib/errorLog';
+import { roundToCent } from '@/lib/settlement/settle';
 
 interface LiveSessionContextType {
   liveSession: LiveSession | null;
@@ -39,8 +40,6 @@ interface LiveSessionContextType {
 }
 
 const LiveSessionContext = createContext<LiveSessionContextType | undefined>(undefined);
-
-const round2 = (n: number) => Math.round(n * 100) / 100;
 
 // Rows fetched before the payments column exists have no `payments`; treat as empty.
 const normalise = (row: unknown): LiveSession | null => {
@@ -124,7 +123,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
           homegame_id: homegameId,
           started_by: user?.id ?? null,
           default_buy_in: defaultBuyIn,
-          players: players.map(p => ({ player_id: p.player_id, buy_in: round2(p.buy_in) })) as unknown as Json,
+          players: players.map(p => ({ player_id: p.player_id, buy_in: roundToCent(p.buy_in) })) as unknown as Json,
         })
         .select()
         .single();
@@ -166,21 +165,21 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
   const addBuyIn = (playerId: string, amount: number) =>
     persist({
       players: (liveSession?.players ?? []).map(p =>
-        p.player_id === playerId ? { ...p, buy_in: round2(Math.max(0, p.buy_in + amount)) } : p
+        p.player_id === playerId ? { ...p, buy_in: roundToCent(Math.max(0, p.buy_in + amount)) } : p
       ),
     });
 
   const setBuyIn = (playerId: string, total: number) =>
     persist({
       players: (liveSession?.players ?? []).map(p =>
-        p.player_id === playerId ? { ...p, buy_in: round2(Math.max(0, total)) } : p
+        p.player_id === playerId ? { ...p, buy_in: roundToCent(Math.max(0, total)) } : p
       ),
     });
 
   const addPlayer = (playerId: string, buyIn: number) => {
     const players = liveSession?.players ?? [];
     if (players.some(p => p.player_id === playerId)) return Promise.resolve({ error: null });
-    return persist({ players: [...players, { player_id: playerId, buy_in: round2(buyIn) }] });
+    return persist({ players: [...players, { player_id: playerId, buy_in: roundToCent(buyIn) }] });
   };
 
   const removePlayer = async (playerId: string) => {
@@ -195,7 +194,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
   const cashOut = (playerId: string, amount: number) =>
     persist({
       players: (liveSession?.players ?? []).map(p =>
-        p.player_id === playerId ? { ...p, cash_out: round2(Math.max(0, amount)) } : p
+        p.player_id === playerId ? { ...p, cash_out: roundToCent(Math.max(0, amount)) } : p
       ),
     });
 
@@ -211,7 +210,7 @@ export function LiveSessionProvider({ children }: { children: ReactNode }) {
 
   const addPayment = (payment: LiveSessionPayment) =>
     persist({
-      payments: [...(liveSession?.payments ?? []), { ...payment, amount: round2(payment.amount) }],
+      payments: [...(liveSession?.payments ?? []), { ...payment, amount: roundToCent(payment.amount) }],
     });
 
   const removePayment = (index: number) =>

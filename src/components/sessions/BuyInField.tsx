@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Pencil } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { roundToCent } from '@/lib/settlement/settle';
 
 interface BuyInFieldProps {
   value: number;
@@ -9,8 +10,6 @@ interface BuyInFieldProps {
   /** Accessible name, e.g. "Buy-in total for Sam". */
   label: string;
 }
-
-const toCents = (n: number) => Math.round(n * 100) / 100;
 
 /** Inline editable buy-in total. Commits on Enter/blur, reverts on Escape or invalid input. */
 export function BuyInField({ value, currency = '$', onCommit, label }: BuyInFieldProps) {
@@ -26,8 +25,8 @@ export function BuyInField({ value, currency = '$', onCommit, label }: BuyInFiel
     if (!commit) return;
     const n = Number(draft);
     if (draft.trim() === '' || !Number.isFinite(n) || n < 0) return;
-    const rounded = toCents(n);
-    if (rounded !== toCents(value)) onCommit(rounded);
+    const rounded = roundToCent(n);
+    if (rounded !== roundToCent(value)) onCommit(rounded);
   };
 
   return (

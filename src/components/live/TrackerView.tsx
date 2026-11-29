@@ -14,6 +14,7 @@ import { AddPlayerDialog } from '@/components/sessions/AddPlayerDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { NameChip } from './NameChip';
 import type { LiveGameController, RosterPlayer } from './LiveGameController';
+import { roundToCent } from '@/lib/settlement/settle';
 
 /* ------------------------------------------------------------------ */
 /* Helpers                                                             */
@@ -87,7 +88,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
 
   const submitCashOut = async () => {
     if (!cashOutFor) return;
-    const amount = Math.round(Math.max(0, parseFloat(cashOutAmount) || 0) * 100) / 100;
+    const amount = roundToCent(Math.max(0, parseFloat(cashOutAmount) || 0));
     const sp = seated.find(p => p.player_id === cashOutFor.id);
     const { error } = await cashOut(cashOutFor.id, amount);
     setCashOutFor(null);
@@ -99,7 +100,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
   };
 
   const submitPayment = async () => {
-    const amount = Math.round((parseFloat(payAmount) || 0) * 100) / 100;
+    const amount = roundToCent(parseFloat(payAmount) || 0);
     if (!payFrom || !payTo || payFrom === payTo || amount <= 0) return;
     const { error } = await addPayment({ from_player_id: payFrom, to_player_id: payTo, amount });
     if (!error) setPaymentOpen(false);
@@ -470,7 +471,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
             <Button
               size="lg"
               className="w-full"
-              disabled={!payFrom || !payTo || payFrom === payTo || !(Math.round((parseFloat(payAmount) || 0) * 100) / 100 > 0)}
+              disabled={!payFrom || !payTo || payFrom === payTo || !(roundToCent(parseFloat(payAmount) || 0) > 0)}
               onClick={submitPayment}
             >
               Save payment

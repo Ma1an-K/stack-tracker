@@ -10,7 +10,7 @@ import { format } from 'date-fns';
 import { toast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
-import { isBalanced } from '@/lib/settlement/settle';
+import { isBalanced, roundToCent } from '@/lib/settlement/settle';
 
 interface PlayerEntry {
   player_id: string;
@@ -232,7 +232,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
       payments.map(p => ({
         from_player_id: p.from_player_id,
         to_player_id: p.to_player_id,
-        amount: Math.round(parseFloat(p.amount) * 100) / 100,
+        amount: roundToCent(parseFloat(p.amount)),
       }))
     );
     setSubmitting(false);

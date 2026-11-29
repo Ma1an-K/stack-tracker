@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Player } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
@@ -8,13 +8,7 @@ export function usePlayers(homegameId: string | undefined) {
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (homegameId) {
-      fetchPlayers();
-    }
-  }, [homegameId]);
-
-  const fetchPlayers = async () => {
+  const fetchPlayers = useCallback(async () => {
     if (!homegameId) return;
     
     try {
@@ -36,7 +30,13 @@ export function usePlayers(homegameId: string | undefined) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [homegameId]);
+
+  useEffect(() => {
+    if (homegameId) {
+      fetchPlayers();
+    }
+  }, [homegameId, fetchPlayers]);
 
   /**
    * linkUserId links the new player to an account (host setup adds the owner as
