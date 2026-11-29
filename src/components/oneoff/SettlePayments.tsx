@@ -8,6 +8,7 @@ import { NameChip } from '@/components/live/NameChip';
 import { formatCurrency } from '@/lib/settlement/format';
 import type { OneOffGame } from '@/lib/oneOff/types';
 import type { OneOffAction } from '@/lib/oneOff/reducer';
+import { roundToCent } from '@/lib/settlement/settle';
 
 interface SettlePaymentsProps {
   game: OneOffGame;
@@ -23,7 +24,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
   const [to, setTo] = useState('');
   const [amount, setAmount] = useState('');
   const nameOf = (id: string) => game.players.find(p => p.id === id)?.name ?? 'Unknown';
-  const parsed = Math.round((parseFloat(amount) || 0) * 100) / 100;
+  const parsed = roundToCent(parseFloat(amount) || 0);
 
   const openDialog = () => {
     setFrom('');

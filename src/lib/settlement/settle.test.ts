@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { describeRefusal, isBalanced, settle, summaryOf, type Game, type Settled } from './settle';
+import { describeRefusal, isBalanced, roundToCent, settle, summaryOf, type Game, type Settled } from './settle';
 
 const p = (id: string, buyIn: number, cashOut: number) => ({ id, buyIn, cashOut });
 const pay = (fromId: string, toId: string, amount: number) => ({ fromId, toId, amount });
@@ -221,6 +221,14 @@ describe('describeRefusal', () => {
     expect(describeRefusal({ rule: 'non-positive-payment', paymentIndex: 0 })).toBe(
       'A payment must be more than zero',
     );
+  });
+});
+
+describe('roundToCent', () => {
+  it('rounds a dollar amount to the nearest cent', () => {
+    expect(roundToCent(10.004)).toBe(10);
+    expect(roundToCent(10.005)).toBe(10.01);
+    expect(roundToCent(0.1 + 0.2)).toBe(0.3);
   });
 });
 

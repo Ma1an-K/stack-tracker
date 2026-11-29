@@ -79,6 +79,11 @@ export function mapTransfers<T>(result: SettlementResult, toShape: (transfer: Tr
 }
 
 const toCents = (dollars: number) => Math.round(dollars * 100);
+
+/** Rounds a dollar amount to the nearest cent, e.g. a typed amount before it is stored. */
+export function roundToCent(dollars: number): number {
+  return toCents(dollars) / 100;
+}
 const toDollars = (cents: number) => cents / 100;
 
 /** Balanced: total Cash-outs equal total Buy-ins to the cent. */

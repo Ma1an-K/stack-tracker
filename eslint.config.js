@@ -23,4 +23,24 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
     },
   },
+  {
+    // Money maths lives in the Settlement module, so every screen rounds and balances to the cent the same way.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/settlement/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            "BinaryExpression[operator='/'][right.value=100][left.type='CallExpression'][left.callee.object.name='Math'][left.callee.property.name='round']",
+          message: "Round money with roundToCent from '@/lib/settlement/settle'.",
+        },
+        {
+          selector:
+            "BinaryExpression[operator=/^<=?$/][right.value=0.01][left.type='CallExpression'][left.callee.object.name='Math'][left.callee.property.name='abs']",
+          message: "Compare money with isBalanced from '@/lib/settlement/settle' (exact to the cent).",
+        },
+      ],
+    },
+  },
 );

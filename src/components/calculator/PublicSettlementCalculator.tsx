@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Plus, Trash2, ArrowRight, Calculator as CalculatorIcon } from 'lucide-react';
 import { settleCalculatorRows, type CalculatorRow } from '@/lib/calculator/settle';
 import { describeRefusal, summaryOf } from '@/lib/settlement/settle';
+import { formatCurrency, formatProfit } from '@/lib/settlement/format';
 
 const CURRENCIES = [
   { code: 'USD', symbol: '$' },
@@ -21,11 +22,6 @@ function newPlayer(): CalculatorRow {
     buyIn: 0,
     cashOut: 0,
   };
-}
-
-function formatMoney(value: number, symbol: string): string {
-  const sign = value < 0 ? '-' : '';
-  return `${sign}${symbol}${Math.abs(value).toFixed(2)}`;
 }
 
 export function PublicSettlementCalculator() {
@@ -207,8 +203,7 @@ export function PublicSettlementCalculator() {
                           : 'text-muted-foreground'
                       }
                     >
-                      {r.profit >= 0 ? '+' : ''}
-                      {formatMoney(r.profit, symbol)}
+                      {formatProfit(r.profit, symbol)}
                     </span>
                   </div>
                 ))}
@@ -218,8 +213,8 @@ export function PublicSettlementCalculator() {
           <div className="rounded-2xl border border-[hsl(var(--gold)/0.18)] bg-card/40 p-5 sm:p-6">
             <h2 className="text-lg font-semibold mb-1">Settlements</h2>
             <p className="text-sm text-muted-foreground mb-1">
-              Buy-ins {formatMoney(summary.totalBuyIn, symbol)} · Cash-outs{' '}
-              {formatMoney(summary.totalCashOut, symbol)}
+              Buy-ins {formatCurrency(summary.totalBuyIn, symbol)} · Cash-outs{' '}
+              {formatCurrency(summary.totalCashOut, symbol)}
             </p>
             {result.status === 'refused' ? (
               <div className="mt-3 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gold">
@@ -244,7 +239,7 @@ export function PublicSettlementCalculator() {
                       <ArrowRight className="h-4 w-4 text-gold flex-shrink-0" />
                       <span className="font-medium">{t.toName}</span>
                       <span className="ml-auto font-mono text-gold font-semibold">
-                        {formatMoney(t.amount, symbol)}
+                        {formatCurrency(t.amount, symbol)}
                       </span>
                     </li>
                   ))}

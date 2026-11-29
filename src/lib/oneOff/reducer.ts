@@ -1,5 +1,6 @@
 import type { OneOffGame, OneOffPayment, OneOffPlayer } from './types';
 import { validateNames } from './localStore';
+import { roundToCent } from '@/lib/settlement/settle';
 
 export type OneOffAction =
   | { type: 'start'; game: OneOffGame }
@@ -22,8 +23,7 @@ export interface OneOffResult {
 
 // Same rounding and floor-at-zero rules as the homegame live session
 // (src/contexts/LiveSessionContext.tsx), so the two screens agree.
-const round2 = (n: number) => Math.round(n * 100) / 100;
-const money = (n: number) => round2(Math.max(0, n));
+const money = (n: number) => roundToCent(Math.max(0, n));
 
 const MISSING_PLAYER = 'That player is not in this game';
 const INVALID_AMOUNT = 'Enter a valid amount';
@@ -97,7 +97,7 @@ export function oneOffReducer(state: OneOffGame, action: OneOffAction): OneOffRe
 
     case 'addPayment': {
       const { from_id, to_id } = action.payment;
-      const amount = round2(action.payment.amount);
+      const amount = roundToCent(action.payment.amount);
       if (from_id === to_id) return { state, error: 'Pick two different players' };
       if (!Number.isFinite(amount) || !(amount > 0)) return { state, error: 'Enter an amount above 0' };
       const ids = new Set(state.players.map(p => p.id));

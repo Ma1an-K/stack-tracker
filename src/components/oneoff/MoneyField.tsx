@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { roundToCent } from '@/lib/settlement/settle';
 
 interface MoneyFieldProps {
   /** null shows an empty field (no amount entered yet). */
@@ -13,8 +14,6 @@ interface MoneyFieldProps {
   disabled?: boolean;
   className?: string;
 }
-
-const toCents = (n: number) => Math.round(n * 100) / 100;
 
 /** An amount typed freely and committed on Enter or blur; Escape or bad input reverts. */
 export function MoneyField({ value, currency, label, onCommit, allowEmpty = false, disabled = false, className }: MoneyFieldProps) {
@@ -34,8 +33,8 @@ export function MoneyField({ value, currency, label, onCommit, allowEmpty = fals
     }
     const n = Number(text);
     if (!Number.isFinite(n) || n < 0) return;
-    const rounded = toCents(n);
-    if (value === null || rounded !== toCents(value)) onCommit(rounded);
+    const rounded = roundToCent(n);
+    if (value === null || rounded !== roundToCent(value)) onCommit(rounded);
   };
 
   return (
