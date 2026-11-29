@@ -172,7 +172,6 @@ export function OneOffGameProvider({ children }: { children: ReactNode }) {
 
 // The hook lives beside its provider, as in AuthContext and LiveSessionContext;
 // the lint warning count is held fixed, so this one is silenced rather than added.
-// eslint-disable-next-line react-refresh/only-export-components
 export function useOneOffGame() {
   const context = useContext(OneOffGameContext);
   if (context === undefined) {

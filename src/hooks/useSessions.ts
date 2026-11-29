@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { FUNCTIONS_URL } from '@/lib/functionsUrl';
 import { Session, SessionWithPlayers, SessionPlayerWithDetails, SessionPaymentInput } from '@/types/database';
@@ -24,13 +24,7 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
   const [sessions, setSessions] = useState<SessionWithPlayers[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (homegameId) {
-      fetchSessions();
-    }
-  }, [homegameId]);
-
-  const fetchSessions = async () => {
+  const fetchSessions = useCallback(async () => {
     if (!homegameId) return;
     
     try {
@@ -64,7 +58,13 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
     } finally {
       setLoading(false);
     }
-  };
+  }, [homegameId]);
+
+  useEffect(() => {
+    if (homegameId) {
+      fetchSessions();
+    }
+  }, [homegameId, fetchSessions]);
 
   const createSession = async (
     date: string,

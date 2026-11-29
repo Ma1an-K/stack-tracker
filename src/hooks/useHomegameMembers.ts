@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { HomegameMemberWithProfile, HomegameRole } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
@@ -8,13 +8,7 @@ export function useHomegameMembers(homegameId: string | undefined) {
   const [members, setMembers] = useState<HomegameMemberWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (homegameId) {
-      fetchMembers();
-    }
-  }, [homegameId]);
-
-  const fetchMembers = async () => {
+  const fetchMembers = useCallback(async () => {
     if (!homegameId) return;
     
     try {
@@ -40,7 +34,13 @@ export function useHomegameMembers(homegameId: string | undefined) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [homegameId]);
+
+  useEffect(() => {
+    if (homegameId) {
+      fetchMembers();
+    }
+  }, [homegameId, fetchMembers]);
 
   const removeMember = async (memberId: string) => {
     try {

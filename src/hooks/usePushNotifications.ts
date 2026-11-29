@@ -23,18 +23,7 @@ export function usePushNotifications() {
   const [isSupported, setIsSupported] = useState(false);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
-    setIsSupported(supported);
-    
-    if (supported && user && homegame) {
-      checkSubscription();
-    } else {
-      setLoading(false);
-    }
-  }, [user, homegame]);
-
-  const checkSubscription = async () => {
+  const checkSubscription = useCallback(async () => {
     try {
       const registration = await navigator.serviceWorker.getRegistration('/sw.js');
       if (!registration) {
@@ -63,7 +52,18 @@ export function usePushNotifications() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [homegame]);
+
+  useEffect(() => {
+    const supported = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+    setIsSupported(supported);
+    
+    if (supported && user && homegame) {
+      checkSubscription();
+    } else {
+      setLoading(false);
+    }
+  }, [user, homegame, checkSubscription]);
 
   const subscribe = useCallback(async () => {
     if (!user || !homegame || !isSupported) return false;
