@@ -152,7 +152,6 @@ export function TourProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
 export function useTour(): Omit<TourValue, 'autoOpenPending' | 'closing'> {
   const value = useContext(TourContext);
   if (!value) throw new Error('useTour must be used within a TourProvider');
@@ -164,7 +163,6 @@ export function useTour(): Omit<TourValue, 'autoOpenPending' | 'closing'> {
  * still sliding out, or this is Home and it may still auto-open (so an arrival
  * sheet doesn't show and then get covered). False outside a TourProvider.
  */
-// eslint-disable-next-line react-refresh/only-export-components
 export function useTourHoldsInstall(): boolean {
   const value = useContext(TourContext);
   return !!value && (value.open || value.closing || value.autoOpenPending);
@@ -174,7 +172,6 @@ export function useTourHoldsInstall(): boolean {
  * Whether the tour sheet is open. One-time tips stay hidden while it is, since
  * they would sit on top of it. False outside a TourProvider.
  */
-// eslint-disable-next-line react-refresh/only-export-components
 export function useTourOpen(): boolean {
   return !!useContext(TourContext)?.open;
 }

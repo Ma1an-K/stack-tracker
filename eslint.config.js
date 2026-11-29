@@ -24,6 +24,13 @@ export default tseslint.config(
     },
   },
   {
+    // Fast-refresh only: shadcn files export variants/helpers, providers export their hook, and entry-server is a build-time prerender entry.
+    files: ["src/components/ui/**/*.tsx", "src/contexts/**/*.tsx", "src/entry-server.tsx"],
+    rules: {
+      "react-refresh/only-export-components": "off",
+    },
+  },
+  {
     // Money maths lives in the Settlement module, so every screen rounds and balances to the cent the same way.
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/lib/settlement/**"],

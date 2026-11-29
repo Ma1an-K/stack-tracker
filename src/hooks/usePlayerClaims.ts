@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { PlayerClaimRequest, PlayerClaimRequestWithDetails, ClaimStatus } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
@@ -9,13 +9,7 @@ export function usePlayerClaims(homegameId: string | undefined) {
   const [myRequests, setMyRequests] = useState<PlayerClaimRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (homegameId) {
-      fetchClaimRequests();
-    }
-  }, [homegameId]);
-
-  const fetchClaimRequests = async () => {
+  const fetchClaimRequests = useCallback(async () => {
     if (!homegameId) return;
     
     try {
@@ -65,7 +59,13 @@ export function usePlayerClaims(homegameId: string | undefined) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [homegameId]);
+
+  useEffect(() => {
+    if (homegameId) {
+      fetchClaimRequests();
+    }
+  }, [homegameId, fetchClaimRequests]);
 
   const requestClaim = async (playerId: string) => {
     try {
