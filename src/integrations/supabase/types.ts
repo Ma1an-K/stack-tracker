@@ -666,6 +666,16 @@ export type Database = {
         Args: { p_homegame_id: string; p_min_interval_seconds: number }
         Returns: boolean
       }
+      create_session: {
+        Args: {
+          p_date: string
+          p_homegame_id: string
+          p_notes: string
+          p_payments?: Json
+          p_players: Json
+        }
+        Returns: Database["public"]["Tables"]["sessions"]["Row"]
+      }
       delete_my_account: { Args: never; Returns: undefined }
       generate_invite_code: { Args: never; Returns: string }
       get_user_homegame_id: { Args: never; Returns: string }
@@ -704,6 +714,16 @@ export type Database = {
       shares_homegame_with: {
         Args: { _profile_id: string; _viewer_id: string }
         Returns: boolean
+      }
+      update_session: {
+        Args: {
+          p_date: string
+          p_notes: string
+          p_payments?: Json
+          p_players: Json
+          p_session_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {

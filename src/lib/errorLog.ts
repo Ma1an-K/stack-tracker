@@ -75,15 +75,31 @@ export function __resetErrorLogForTests(): void {
   sentCount = 0;
 }
 
+// Errors thrown by code that isn't ours: browser extensions, in-app browsers that
+// inject scripts (Snapchat, WeChat), and cross-origin scripts the browser reports
+// only as "Script error." (all of the app's own scripts are same-origin).
+const FOREIGN_MESSAGE =
+  /runtime\.sendMessage|Extension context invalidated|SCDynimacBridge|WeixinJSBridge|^Script error\.?$/;
+const EXTENSION_URL = /^(chrome|moz|safari|safari-web)-extension:/;
+
+/** True for an uncaught error that came from outside the app, so isn't worth logging. */
+export function isForeignError(error: unknown, filename?: string): boolean {
+  if (filename && EXTENSION_URL.test(filename)) return true;
+  return FOREIGN_MESSAGE.test(describe(error).message);
+}
+
 let installed = false;
 
 export function installGlobalErrorHandlers(): void {
   if (installed || typeof window === 'undefined') return;
   installed = true;
   window.addEventListener('error', (event) => {
-    logError({ kind: 'crash', action: 'window.error', error: event.error ?? event.message });
+    const error = event.error ?? event.message;
+    if (isForeignError(error, event.filename)) return;
+    logError({ kind: 'crash', action: 'window.error', error });
   });
   window.addEventListener('unhandledrejection', (event) => {
+    if (isForeignError(event.reason)) return;
     logError({ kind: 'crash', action: 'unhandledrejection', error: event.reason });
   });
 }

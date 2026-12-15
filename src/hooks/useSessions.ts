@@ -20,6 +20,12 @@ interface SessionPlayerInput {
   cash_out: number;
 }
 
+const toPlayerRows = (players: SessionPlayerInput[]) =>
+  players.map(({ player_id, buy_in, cash_out }) => ({ player_id, buy_in, cash_out }));
+
+const toPaymentRows = (payments: SessionPaymentInput[]) =>
+  payments.map(({ from_player_id, to_player_id, amount }) => ({ from_player_id, to_player_id, amount }));
+
 export function useSessions(homegameId: string | undefined, homegameName?: string) {
   const [sessions, setSessions] = useState<SessionWithPlayers[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,52 +81,16 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
     if (!homegameId) return { error: new Error('No homegame') };
 
     try {
-      // Create session
-      const { data: sessionData, error: sessionError } = await supabase
-        .from('sessions')
-        .insert({
-          homegame_id: homegameId,
-          date,
-          notes: notes || null,
-        })
-        .select()
-        .single();
+      // One transaction: the session, its players and its payments save together or not at all.
+      const { data: sessionData, error: sessionError } = await supabase.rpc('create_session', {
+        p_homegame_id: homegameId,
+        p_date: date,
+        p_notes: notes ?? '',
+        p_players: toPlayerRows(players),
+        p_payments: toPaymentRows(payments),
+      });
 
       if (sessionError) throw sessionError;
-
-      // Add session players
-      const sessionPlayers = players.map(p => ({
-        session_id: sessionData.id,
-        player_id: p.player_id,
-        buy_in: p.buy_in,
-        cash_out: p.cash_out,
-      }));
-
-      const { error: playersError } = await supabase
-        .from('session_players')
-        .insert(sessionPlayers);
-
-      if (playersError) {
-        // Roll back so a retry can't create a duplicate session.
-        await supabase.from('sessions').delete().eq('id', sessionData.id);
-        throw playersError;
-      }
-
-      if (payments.length > 0) {
-        const { error: paymentsError } = await supabase
-          .from('session_payments')
-          .insert(payments.map(p => ({
-            session_id: sessionData.id,
-            from_player_id: p.from_player_id,
-            to_player_id: p.to_player_id,
-            amount: p.amount,
-          })));
-        if (paymentsError) {
-          // Roll back so a retry can't create a duplicate session. Cascade removes players.
-          await supabase.from('sessions').delete().eq('id', sessionData.id);
-          throw paymentsError;
-        }
-      }
 
       // Send push notifications to homegame members
       try {
@@ -168,54 +138,16 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
     payments: SessionPaymentInput[] = []
   ) => {
     try {
-      // Update session
-      const { error: sessionError } = await supabase
-        .from('sessions')
-        .update({ date, notes: notes || null })
-        .eq('id', sessionId);
+      // One transaction: a dropped connection can't leave the session without its players.
+      const { error } = await supabase.rpc('update_session', {
+        p_session_id: sessionId,
+        p_date: date,
+        p_notes: notes ?? '',
+        p_players: toPlayerRows(players),
+        p_payments: toPaymentRows(payments),
+      });
 
-      if (sessionError) throw sessionError;
-
-      // Delete existing session players
-      const { error: deleteError } = await supabase
-        .from('session_players')
-        .delete()
-        .eq('session_id', sessionId);
-
-      if (deleteError) throw deleteError;
-
-      // Add new session players
-      const sessionPlayers = players.map(p => ({
-        session_id: sessionId,
-        player_id: p.player_id,
-        buy_in: p.buy_in,
-        cash_out: p.cash_out,
-      }));
-
-      const { error: playersError } = await supabase
-        .from('session_players')
-        .insert(sessionPlayers);
-
-      if (playersError) throw playersError;
-
-      // Replace payments the same way players are replaced.
-      const { error: deletePaymentsError } = await supabase
-        .from('session_payments')
-        .delete()
-        .eq('session_id', sessionId);
-      if (deletePaymentsError) throw deletePaymentsError;
-
-      if (payments.length > 0) {
-        const { error: paymentsError } = await supabase
-          .from('session_payments')
-          .insert(payments.map(p => ({
-            session_id: sessionId,
-            from_player_id: p.from_player_id,
-            to_player_id: p.to_player_id,
-            amount: p.amount,
-          })));
-        if (paymentsError) throw paymentsError;
-      }
+      if (error) throw error;
 
       toast({
         title: 'Success',

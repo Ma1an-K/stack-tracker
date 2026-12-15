@@ -10,7 +10,7 @@ vi.mock('@/integrations/supabase/client', () => ({
   },
 }));
 
-import { logError, __resetErrorLogForTests } from './errorLog';
+import { logError, isForeignError, __resetErrorLogForTests } from './errorLog';
 
 const flush = async () => {
   for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -95,5 +95,30 @@ describe('logError', () => {
     await flush();
     expect(insert.mock.calls[0][0].message).toBe('boom');
     expect(insert.mock.calls[1][0].message).toBe('x');
+  });
+});
+
+describe('isForeignError', () => {
+  it.each([
+    'Invalid call to runtime.sendMessage(). Tab not found.',
+    "Can't find variable: SCDynimacBridge",
+    'Script error.',
+    'Extension context invalidated.',
+  ])('ignores %s', (message) => {
+    expect(isForeignError(new Error(message))).toBe(true);
+    expect(isForeignError(message)).toBe(true);
+  });
+
+  it('ignores errors thrown from an extension script', () => {
+    expect(isForeignError(new Error('boom'), 'safari-web-extension://abc/content.js')).toBe(true);
+  });
+
+  it.each([
+    'TypeError: Load failed',
+    'Importing a module script failed.',
+    "Cannot read properties of undefined (reading 'id')",
+    'Script error in SessionForm',
+  ])('keeps %s', (message) => {
+    expect(isForeignError(new Error(message), 'https://www.stack-tracker.com/assets/index.js')).toBe(false);
   });
 });
