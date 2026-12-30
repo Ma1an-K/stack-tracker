@@ -50,9 +50,9 @@ describe('loading screen', () => {
     const { releaseBoot, isBooted, el } = await load();
     el.getAnimations = () => [{ animationName: 'boot-drop', finished: new Promise(() => {}) }] as unknown as Animation[];
     releaseBoot();
-    await wait(600);
+    await wait(2000);
     expect(isBooted()).toBe(false);
-    await wait(400);
+    await wait(700);
     expect(isBooted()).toBe(true);
   });
 
@@ -63,10 +63,25 @@ describe('loading screen', () => {
     // As in Safari: no animations exist until a frame has been drawn.
     el.getAnimations = () => (drawn ? [{ animationName: 'boot-drop', finished: new Promise((r) => setTimeout(r, 600)) }] : []) as unknown as Animation[];
     releaseBoot();
-    await wait(500);
+    await wait(700);
     expect(isBooted()).toBe(false);
     await wait(200);
     expect(isBooted()).toBe(true);
+  });
+
+  it('holds the chips back until something has been drawn, and leaves them alone after that', async () => {
+    vi.stubGlobal('PerformanceObserver', { supportedEntryTypes: ['paint'] });
+    const drawn = vi.spyOn(performance, 'getEntriesByName').mockReturnValue([]);
+    const early = await load();
+    expect(early.el).toHaveAttribute('data-hold');
+    await wait(FRAMES);
+    expect(early.el).not.toHaveAttribute('data-hold');
+
+    drawn.mockReturnValue([{} as PerformanceEntry]);
+    const late = await load();
+    expect(late.el).not.toHaveAttribute('data-hold');
+    drawn.mockRestore();
+    vi.unstubAllGlobals();
   });
 
   it('comes back for a slow load later on, never for a quick one', async () => {
