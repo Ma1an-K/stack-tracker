@@ -2,6 +2,7 @@ import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
+import { rubberBand } from "@/lib/motion/rubberBand";
 import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
@@ -19,7 +20,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "fixed inset-0 z-50 bg-black/70 backdrop-blur-[2px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+      "fixed inset-0 z-50 bg-black/70 backdrop-blur-[6px] data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className,
     )}
     {...props}
@@ -30,9 +31,12 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 /**
  * Swipe-down-to-dismiss for the mobile bottom sheet, driven from the grabber
  * strip at the top. The sheet follows the finger after an 8 px threshold, and
- * closes past 96 px (or a quick flick); otherwise it springs back. The Close
- * button stays the primary, non-gesture way out.
+ * closes past 96 px (or a quick flick); otherwise it springs back. Pulled up,
+ * past where it can go, it rubber-bands a little and returns. The Close button
+ * stays the primary, non-gesture way out.
  */
+const SHEET_FILL = "0 -20px 60px -20px hsl(0 0% 0% / 0.9), 0 64px 0 0 hsl(var(--popover))";
+
 function useSheetDrag(closeRef: React.RefObject<HTMLButtonElement>) {
   const sheetRef = React.useRef<HTMLDivElement | null>(null);
   const drag = React.useRef<{ y: number; t: number; dy: number; active: boolean } | null>(null);
@@ -42,6 +46,8 @@ function useSheetDrag(closeRef: React.RefObject<HTMLButtonElement>) {
     if (!el) return;
     el.style.transition = animate ? "transform 200ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
     el.style.transform = dy ? `translateY(${dy}px)` : "";
+    // Pulled above its resting place, the sheet would show a gap at the bottom of the screen.
+    el.style.boxShadow = dy < 0 ? SHEET_FILL : "";
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
@@ -52,8 +58,9 @@ function useSheetDrag(closeRef: React.RefObject<HTMLButtonElement>) {
   const onPointerMove = (e: React.PointerEvent) => {
     const d = drag.current;
     if (!d) return;
-    const dy = Math.max(0, e.clientY - d.y);
-    if (!d.active && dy < 8) return;
+    const raw = e.clientY - d.y;
+    if (!d.active && Math.abs(raw) < 8) return;
+    const dy = raw >= 0 ? raw : -rubberBand(-raw, 48);
     d.active = true;
     d.dy = dy;
     setOffset(dy, false);

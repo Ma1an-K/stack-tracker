@@ -9,6 +9,8 @@ import { settleOneOffGame } from '@/lib/oneOff/settle';
 import { summaryOf } from '@/lib/settlement/settle';
 import { cn } from '@/lib/utils';
 import type { SavedOneOffGame } from '@/lib/oneOff/types';
+import { PlayerChip } from '@/components/players/PlayerChip';
+import { registerSeats } from '@/lib/playerChips';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -46,6 +48,7 @@ export function SavedOneOffPage() {
     }
     void fetchOne(id).then(({ game, error }) => {
       if (cancelled) return;
+      if (game) registerSeats(game.players);
       setSaved(game);
       setLoadError(error);
       setLoading(false);
@@ -153,7 +156,10 @@ export function SavedOneOffPage() {
               key={p.id}
               className="grid min-h-[48px] grid-cols-3 sm:grid-cols-[1fr_auto_auto_auto] items-center gap-x-3 gap-y-1 rounded-xl bg-muted/40 px-3 py-2 text-sm tabular-nums"
             >
-              <span className="col-span-3 truncate font-medium sm:col-span-1">{p.name}</span>
+              <span className="col-span-3 flex min-w-0 items-center gap-2 font-medium sm:col-span-1">
+                <PlayerChip id={p.id} name={p.name} size={30} />
+                <span className="truncate">{p.name}</span>
+              </span>
               <span className="text-right text-muted-foreground sm:w-24">{formatCurrency(p.buy_in, currency)}</span>
               <span className="text-right sm:w-24">{formatCurrency(p.cash_out, currency)}</span>
               <span className={cn('text-right font-semibold sm:w-24', profit > 0.005 ? 'profit' : profit < -0.005 ? 'loss' : 'text-muted-foreground')}>
@@ -169,8 +175,10 @@ export function SavedOneOffPage() {
           <h2 className="section-header px-1 pb-1">Paid during the game</h2>
           {saved.payments.map((p, i) => (
             <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 px-3 text-sm">
+              <PlayerChip id={p.from_id} name={nameOf(p.from_id)} size={26} />
               <span className="font-medium">{nameOf(p.from_id)}</span>
               <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+              <PlayerChip id={p.to_id} name={nameOf(p.to_id)} size={26} />
               <span className="font-medium">{nameOf(p.to_id)}</span>
               <span className="ml-auto font-semibold tabular-nums text-gold">{formatCurrency(p.amount, currency)}</span>
             </div>
@@ -185,7 +193,7 @@ export function SavedOneOffPage() {
         ) : (
           saved.transfers.map((t, i) => (
             <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 px-3 text-sm">
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+              <PlayerChip id={t.from_id} name={nameOf(t.from_id)} size={26} />
               <span>{`${nameOf(t.from_id)} pays ${nameOf(t.to_id)} ${formatCurrency(t.amount, currency)}`}</span>
             </div>
           ))

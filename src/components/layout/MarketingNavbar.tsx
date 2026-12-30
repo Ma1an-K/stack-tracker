@@ -115,7 +115,7 @@ export function MarketingNavbar() {
       </nav>
 
       {open && (
-        <div id="marketing-menu" className="lg:hidden bg-[hsl(var(--background)/0.96)] backdrop-blur-xl border-b border-[hsl(var(--gold)/0.1)] px-6 pb-6 animate-fade-in">
+        <div id="marketing-menu" className="lg:hidden bg-[hsl(var(--background)/0.96)] backdrop-blur-xl border-b border-[hsl(var(--gold)/0.1)] px-6 pb-6 reveal-mask">
           <div className="flex flex-col gap-1 pt-2">
             {links.map((l) =>
               'href' in l ? (

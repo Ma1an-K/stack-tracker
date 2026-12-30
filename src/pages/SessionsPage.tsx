@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { useSessions } from '@/hooks/useSessions';
+import { useOpening } from '@/hooks/useOpening';
 import { useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
 import { SessionCard } from '@/components/sessions/SessionCard';
 import { SessionForm } from '@/components/sessions/SessionForm';
@@ -18,6 +19,9 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { RefreshingDot } from '@/components/common/RefreshingDot';
 import { StartOrJoinCard } from '@/components/home/StartOrJoinCard';
 
+/** Cards dealt onto the page as it opens: about a screenful. */
+const DEALT = 9;
+
 export function SessionsPage() {
   const { homegame, isOwner } = useAuthContext();
   const location = useLocation();
@@ -28,6 +32,7 @@ export function SessionsPage() {
     liveSessions,
     loading
   );
+  const [opening] = useOpening(!isFirstLoad);
   const [editingSession, setEditingSession] = useState<SessionWithPlayers | null>(null);
   const { liveSession } = useLiveSession();
 
@@ -42,7 +47,7 @@ export function SessionsPage() {
   if (isFirstLoad) return <PageSkeleton rows={5} />;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-open={opening}>
       <PageHeader
         eyebrow={homegame?.name}
         title="Sessions"
@@ -82,18 +87,23 @@ export function SessionsPage() {
       ) : (
         <div className="space-y-3">
           {sessions.map((session, i) => (
-            <SessionCard
+            <div
               key={session.id}
-              session={session}
-              currency={homegame?.currency || '$'}
-              homegameName={homegame?.name}
-              defaultExpanded={expandLatest && (expandId ? session.id === expandId : i === 0)}
-              // Only owners and admins may change a logged session (RLS on `sessions`).
-              onEdit={isOwner ? () => setEditingSession(session) : undefined}
-              onDelete={isOwner ? () => deleteSession(session.id) : undefined}
-              onMarkSettled={isOwner ? (settled) => markSettled(session.id, settled) : undefined}
-              actionsDisabled={isRefreshing}
-            />
+              className={i < DEALT ? 'open-card' : undefined}
+              style={i < DEALT ? ({ '--d': `${i * 55}ms`, '--z': DEALT - i } as CSSProperties) : undefined}
+            >
+              <SessionCard
+                session={session}
+                currency={homegame?.currency || '$'}
+                homegameName={homegame?.name}
+                defaultExpanded={expandLatest && (expandId ? session.id === expandId : i === 0)}
+                // Only owners and admins may change a logged session (RLS on `sessions`).
+                onEdit={isOwner ? () => setEditingSession(session) : undefined}
+                onDelete={isOwner ? () => deleteSession(session.id) : undefined}
+                onMarkSettled={isOwner ? (settled) => markSettled(session.id, settled) : undefined}
+                actionsDisabled={isRefreshing}
+              />
+            </div>
           ))}
         </div>
       )}

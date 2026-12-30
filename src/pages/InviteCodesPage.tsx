@@ -7,6 +7,10 @@ import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
 import { Plus, Copy, Trash2, Loader2, Share2, Ticket } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { DrawnCheck } from '@/components/motion/DrawnCheck';
+import { IconSwap } from '@/components/motion/IconSwap';
+import { pulse } from '@/lib/motion/pulse';
+import { useFlash } from '@/hooks/useFlash';
 import { PageSkeleton } from '@/components/common/PageSkeleton';
 import { EmptyState } from '@/components/common/EmptyState';
 import {
@@ -34,12 +38,18 @@ export function InviteCodesPage() {
     setCreating(false);
   };
 
-  const handleCopyCode = (code: string) => {
-    navigator.clipboard.writeText(code);
-    toast({
-      title: 'Copied!',
-      description: 'Invite code copied to clipboard',
-    });
+  const [copied, flashCopied] = useFlash();
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+  const handleCopyCode = async (code: string, button: HTMLElement) => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopiedCode(code);
+      flashCopied();
+      pulse(button, 'copy');
+    } catch {
+      toast({ title: 'Failed to copy', variant: 'destructive' });
+    }
   };
 
   // Native share sheet with a ready-to-send message; falls back to copying it.
@@ -146,9 +156,13 @@ export function InviteCodesPage() {
                     <Share2 />
                     Share invite
                   </Button>
-                  <Button variant="secondary" onClick={() => handleCopyCode(code.code)}>
-                    <Copy />
-                    Copy code
+                  <Button variant="secondary" onClick={(e) => handleCopyCode(code.code, e.currentTarget)}>
+                    <IconSwap
+                      swapped={copied && copiedCode === code.code}
+                      from={<Copy />}
+                      to={<DrawnCheck draw={copied && copiedCode === code.code} />}
+                    />
+                    {copied && copiedCode === code.code ? 'Copied' : 'Copy code'}
                   </Button>
                 </div>
               )}

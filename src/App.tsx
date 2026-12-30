@@ -31,6 +31,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { PageSkeleton } from "@/components/common/PageSkeleton";
 import { SplashScreen } from "@/components/common/SplashScreen";
+import { isBooted, releaseBoot } from "@/lib/boot";
 import { RouteErrorBoundary } from "@/components/common/RouteErrorBoundary";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -48,6 +49,7 @@ const loaders = {
   calculator: () => import("@/pages/CalculatorPage"),
   badgePreview: () => import("@/pages/BadgePreviewPage"),
   live: () => import("@/pages/LiveSessionPage"),
+  recap: () => import("@/pages/RecapPage"),
   oneOffHub: () => import("@/pages/oneoff/OneOffHubPage"),
   oneOffLive: () => import("@/pages/oneoff/OneOffLivePage"),
   oneOffSettle: () => import("@/pages/oneoff/OneOffSettlePage"),
@@ -69,6 +71,7 @@ const MembersPage = lazy(() => loaders.members().then((m) => ({ default: m.Membe
 const CalculatorPage = lazy(() => loaders.calculator().then((m) => ({ default: m.CalculatorPage })));
 const BadgePreviewPage = lazy(() => loaders.badgePreview().then((m) => ({ default: m.BadgePreviewPage })));
 const LiveSessionPage = lazy(() => loaders.live().then((m) => ({ default: m.LiveSessionPage })));
+const RecapPage = lazy(() => loaders.recap().then((m) => ({ default: m.RecapPage })));
 const OneOffHubPage = lazy(() => loaders.oneOffHub().then((m) => ({ default: m.OneOffHubPage })));
 const OneOffLivePage = lazy(() => loaders.oneOffLive().then((m) => ({ default: m.OneOffLivePage })));
 const OneOffSettlePage = lazy(() => loaders.oneOffSettle().then((m) => ({ default: m.OneOffSettlePage })));
@@ -109,6 +112,12 @@ function useInstallFirst(signedIn: boolean) {
     setContinued(true);
   };
   return { show, continueInBrowser };
+}
+
+/** The first page's code loads behind the loading screen; later ones get a skeleton. */
+function RouteFallback() {
+  const [first] = useState(() => !isBooted());
+  return first ? <SplashScreen /> : <PageSkeleton />;
 }
 
 /**
@@ -152,7 +161,7 @@ function AppShell() {
   return (
     <MainLayout>
       <RouteErrorBoundary resetKey={pathname}>
-        <Suspense fallback={<PageSkeleton />}>
+        <Suspense fallback={<RouteFallback />}>
           <Outlet />
         </Suspense>
       </RouteErrorBoundary>
@@ -205,6 +214,7 @@ function AppRoutes() {
         <Route path="/calculator" element={<CalculatorPage />} />
         <Route path="/badge-preview" element={<BadgePreviewPage />} />
         <Route path="/live-session" element={<LiveSessionPage />} />
+        <Route path="/recap/:id" element={<RecapPage />} />
         <Route path="/one-off" element={<OneOffHubPage />} />
         <Route path="/one-off/live" element={<OneOffLivePage />} />
         <Route path="/one-off/settle" element={<OneOffSettlePage />} />
@@ -291,6 +301,8 @@ function GlobalEffects() {
   useKeyboardInset();
   useEffect(() => {
     clearLegacyTourKeys();
+    // By now any screen still loading has taken hold of the loading screen.
+    releaseBoot();
   }, []);
   return null;
 }

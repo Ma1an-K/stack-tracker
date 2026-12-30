@@ -2,6 +2,7 @@ import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { usePlayerClaims } from '@/hooks/usePlayerClaims';
 import { clearStale, useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
+import { useOpening } from '@/hooks/useOpening';
 import { PlayerList } from '@/components/players/PlayerList';
 import { ClaimRequestsCard } from '@/components/players/ClaimRequestsCard';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -16,6 +17,7 @@ export function PlayersPage() {
     freshPlayers,
     loading
   );
+  const [opening] = useOpening(!isFirstLoad);
   const {
     pendingRequests,
     loading: claimsLoading,
@@ -54,7 +56,7 @@ export function PlayersPage() {
   const hasClaimed = players.some((p) => p.user_id === user?.id);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-open={opening}>
       <PageHeader
         eyebrow={homegame?.name}
         title="Players"
@@ -85,6 +87,7 @@ export function PlayersPage() {
         onDeletePlayer={deletePlayer}
         onRequestClaim={handleRequestClaim}
         hasRequestedPlayer={hasRequestedPlayer}
+        onChipSaved={refetchPlayers}
       />
     </div>
   );

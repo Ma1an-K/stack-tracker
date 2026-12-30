@@ -1,3 +1,4 @@
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -93,8 +94,9 @@ export function AddPlayerDialog({
                 className="pressable inline-flex h-11 items-center gap-1.5 rounded-full border border-border/80 bg-secondary/70 px-4 text-sm font-medium hover:border-gold/40 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => seat(p.id)}
               >
-                <Plus className="h-4 w-4 text-gold" aria-hidden="true" />
+                <PlayerChip id={p.id} name={p.name} size={30} className="-ml-2.5" />
                 {p.name}
+                <Plus className="h-4 w-4 text-gold" aria-hidden="true" />
               </button>
             ))}
           </div>

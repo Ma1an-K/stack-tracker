@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NameChip } from '@/components/live/NameChip';
+import { PlayerChip } from '@/components/players/PlayerChip';
+import { SwipeRow } from '@/components/motion/SwipeRow';
 import { formatCurrency } from '@/lib/settlement/format';
 import type { OneOffGame } from '@/lib/oneOff/types';
 import type { OneOffAction } from '@/lib/oneOff/reducer';
@@ -54,9 +56,17 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
         </p>
       ) : (
         game.payments.map((p, i) => (
-          <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm">
+          <SwipeRow
+            key={i}
+            actionLabel="Remove"
+            disabled={disabled}
+            onAction={() => run({ type: 'removePayment', index: i })}
+            className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm"
+          >
+            <PlayerChip id={p.from_id} name={nameOf(p.from_id)} size={26} />
             <span className="font-medium">{nameOf(p.from_id)}</span>
             <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+            <PlayerChip id={p.to_id} name={nameOf(p.to_id)} size={26} />
             <span className="font-medium">{nameOf(p.to_id)}</span>
             <span className="ml-auto font-semibold tabular-nums text-gold">{formatCurrency(p.amount, game.currency)}</span>
             <Button
@@ -69,7 +79,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
             >
               <Trash2 />
             </Button>
-          </div>
+          </SwipeRow>
         ))
       )}
 
@@ -83,7 +93,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
               <p className="text-[0.8125rem] font-medium text-secondary-foreground">From</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Who paid">
                 {game.players.map(p => (
-                  <NameChip key={p.id} on={from === p.id} onClick={() => { setFrom(p.id); if (to === p.id) setTo(''); }}>
+                  <NameChip key={p.id} playerId={p.id} on={from === p.id} onClick={() => { setFrom(p.id); if (to === p.id) setTo(''); }}>
                     {p.name}
                   </NameChip>
                 ))}
@@ -93,7 +103,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
               <p className="text-[0.8125rem] font-medium text-secondary-foreground">To</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Who received it">
                 {game.players.filter(p => p.id !== from).map(p => (
-                  <NameChip key={p.id} on={to === p.id} onClick={() => setTo(p.id)}>
+                  <NameChip key={p.id} playerId={p.id} on={to === p.id} onClick={() => setTo(p.id)}>
                     {p.name}
                   </NameChip>
                 ))}

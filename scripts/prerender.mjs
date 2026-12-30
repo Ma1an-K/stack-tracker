@@ -82,6 +82,9 @@ function applyMeta(html, meta) {
   const jsonLdBlock = `<script type="application/ld+json">${JSON.stringify(meta.jsonLd)}</script>\n  </head>`;
   out = out.replace(/<\/head>/, jsonLdBlock);
 
+  // These pages arrive with their content, so they have nothing to load behind a splash
+  out = out.replace(/<!-- boot[^]*?<!-- \/boot -->/g, '');
+
   // Mark as prerendered so client uses hydrateRoot
   out = out.replace(/<html lang="en">/, '<html lang="en" data-prerendered="true">');
 

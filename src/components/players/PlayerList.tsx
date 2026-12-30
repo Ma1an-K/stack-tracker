@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { EditableChip } from '@/components/players/ChipPicker';
+import { PlayerChip } from '@/components/players/PlayerChip';
+import { useState, type CSSProperties } from 'react';
 import { ActionError, Player } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,6 +33,7 @@ interface PlayerListProps {
   onDeletePlayer: (id: string) => Promise<{ error: ActionError }>;
   onRequestClaim?: (playerId: string) => Promise<{ error: ActionError }>;
   hasRequestedPlayer?: (playerId: string) => boolean;
+  onChipSaved?: () => void;
 }
 
 export function PlayerList({
@@ -43,6 +46,7 @@ export function PlayerList({
   onDeletePlayer,
   onRequestClaim,
   hasRequestedPlayer,
+  onChipSaved,
 }: PlayerListProps) {
   const [newPlayerName, setNewPlayerName] = useState('');
   const [adding, setAdding] = useState(false);
@@ -131,12 +135,24 @@ export function PlayerList({
             </div>
           ) : (
             <div className="divide-y divide-border/50">
-              {players.map((player) => (
+              {players.map((player, i) => (
                 <div
                   key={player.id}
+                  style={{ '--d': `${Math.min(i, 9) * 50}ms` } as CSSProperties}
                   className="flex min-h-[60px] items-center justify-between gap-3 py-2"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    {isOwner || isMyPlayer(player) ? (
+                      <EditableChip
+                        id={player.id}
+                        name={player.name}
+                        mine={isMyPlayer(player)}
+                        className={cn('open-roll', !player.is_active && 'opacity-45 grayscale')}
+                        onSaved={onChipSaved}
+                      />
+                    ) : (
+                      <PlayerChip id={player.id} name={player.name} size={36} className={cn('open-roll', !player.is_active && 'opacity-45 grayscale')} />
+                    )}
                     <span className={cn('truncate font-medium', !player.is_active && 'text-muted-foreground line-through decoration-muted-foreground/40')}>
                       {player.name}
                       {!player.is_active && <span className="sr-only"> (inactive)</span>}

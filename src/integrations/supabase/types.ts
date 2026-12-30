@@ -358,6 +358,7 @@ export type Database = {
       }
       players: {
         Row: {
+          chip: string | null
           created_at: string
           homegame_id: string
           id: string
@@ -367,6 +368,7 @@ export type Database = {
           user_id: string | null
         }
         Insert: {
+          chip?: string | null
           created_at?: string
           homegame_id: string
           id?: string
@@ -376,6 +378,7 @@ export type Database = {
           user_id?: string | null
         }
         Update: {
+          chip?: string | null
           created_at?: string
           homegame_id?: string
           id?: string
@@ -714,6 +717,10 @@ export type Database = {
       shares_homegame_with: {
         Args: { _profile_id: string; _viewer_id: string }
         Returns: boolean
+      }
+      set_player_chip: {
+        Args: { p_chip: string; p_player_id: string }
+        Returns: undefined
       }
       update_session: {
         Args: {

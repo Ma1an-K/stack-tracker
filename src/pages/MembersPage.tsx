@@ -3,6 +3,8 @@ import { useHomegameMembers } from '@/hooks/useHomegameMembers';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { usePlayers } from '@/hooks/usePlayers';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Users, UserMinus, Crown, Shield, ShieldOff } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -27,6 +29,8 @@ import {
 export function MembersPage() {
   const { homegame, isOwner, user, currentHomegame } = useAuthContext();
   const { members, loading, removeMember, updateMemberRole } = useHomegameMembers(homegame?.id);
+
+  const { players } = usePlayers(homegame?.id);
 
   // Only the original owner can promote/demote
   const isOriginalOwner = currentHomegame?.role === 'owner';
@@ -66,16 +70,23 @@ export function MembersPage() {
             </p>
           ) : (
             <div className="space-y-3">
-              {members.map((member) => (
+              {members.map((member) => {
+                // Only a member who has claimed a Player has a chip.
+                const player = players.find((p) => p.user_id === member.user_id);
+                return (
                 <div
                   key={member.id}
                   className="flex min-h-[64px] items-center gap-3 rounded-xl border border-border/50 bg-muted/40 p-3"
                 >
-                  <Avatar className="flex-shrink-0">
-                    <AvatarFallback className="bg-gold/10 font-display text-lg text-gold">
-                      {member.profile?.username?.charAt(0).toUpperCase() || '?'}
-                    </AvatarFallback>
-                  </Avatar>
+                  {player ? (
+                    <PlayerChip id={player.id} name={player.name} size={40} />
+                  ) : (
+                    <Avatar className="flex-shrink-0">
+                      <AvatarFallback className="bg-gold/10 font-display text-lg text-gold">
+                        {member.profile?.username?.charAt(0).toUpperCase() || '?'}
+                      </AvatarFallback>
+                    </Avatar>
+                  )}
 
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
@@ -155,7 +166,8 @@ export function MembersPage() {
                     )}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </CardContent>

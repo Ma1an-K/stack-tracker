@@ -99,7 +99,7 @@ export function SetupView({
         </div>
         <div className="flex flex-wrap gap-2">
           {players.map(p => (
-            <NameChip key={p.id} on={selected.includes(p.id)} onClick={() => toggle(p.id)}>
+            <NameChip key={p.id} playerId={p.id} on={selected.includes(p.id)} onClick={() => toggle(p.id)}>
               {p.name}
             </NameChip>
           ))}

@@ -1,15 +1,20 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { SessionWithPlayers, Player } from '@/types/database';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Trophy } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trophy } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
 import { cn } from '@/lib/utils';
 import { TimeFrame, filterSessionsByTimeFrame, calculateLeaderboard } from '@/lib/leaderboard';
 import { formatCurrency, formatProfit } from '@/lib/settlement/format';
 import { computeHomegameBadges } from '@/lib/badges';
+import { ordinal, rankShift } from '@/lib/recap/recap';
+import { useFlip } from '@/hooks/useFlip';
+import { useOpening } from '@/hooks/useOpening';
 import { PlayerBadges } from '@/components/badges/PlayerBadges';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { HeadToHead } from './HeadToHead';
+import { Podium } from './Podium';
 import { useAuthContext } from '@/contexts/AuthContext';
 
 interface LeaderboardProps {
@@ -24,6 +29,8 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
   const [timeFrame, setTimeFrame] = useState<TimeFrame>('all');
   const [h2hOpponent, setH2hOpponent] = useState<Player | null>(null);
   const { user, homegame } = useAuthContext();
+  const board = useRef<HTMLDivElement>(null);
+  useFlip(board, timeFrame);
 
   const filteredSessions = filterSessionsByTimeFrame(sessions, timeFrame);
   const leaderboard = calculateLeaderboard(filteredSessions, players);
@@ -40,12 +47,55 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
     [sessions, players, homegame?.disabled_badges]
   );
 
-  return (
-    <div className="space-y-6">
-      <PageHeader eyebrow={homegame?.name} title="Standings" action={titleAside} />
+  // Places gained or lost in this time frame since the night before the last one.
+  const latest = filteredSessions.reduce<SessionWithPlayers | null>((a, s) => (!a || s.date > a.date ? s : a), null);
+  const shifts = new Map(
+    latest && filteredSessions.length > 1
+      ? rankShift(filteredSessions.filter(s => s.id !== latest.id), filteredSessions, players)
+          .map(m => [m.player.id, m.from === null ? 0 : m.from - m.to])
+      : []
+  );
+  const shiftFor = (id: string) => {
+    const by = shifts.get(id) ?? 0;
+    if (by === 0) return null;
+    const Icon = by > 0 ? ArrowUp : ArrowDown;
+    return (
+      <span className={cn('inline-flex shrink-0 items-center text-xs font-semibold tabular-nums', by > 0 ? 'profit' : 'loss')}>
+        <Icon className="h-3.5 w-3.5" strokeWidth={2.6} aria-hidden="true" />
+        {Math.abs(by)}
+        <span className="sr-only">{by > 0 ? ' up since last session' : ' down since last session'}</span>
+      </span>
+    );
+  };
+  const badgesFor = (id: string, max: number) => {
+    const badges = badgeMap.get(id) ?? [];
+    return badges.length > 0 ? <PlayerBadges badges={badges} currency={currency} size="sm" maxDisplay={max} /> : null;
+  };
 
-      <Tabs value={timeFrame} onValueChange={(v) => setTimeFrame(v as TimeFrame)}>
-        <TabsList className="grid w-full grid-cols-4" aria-label="Time frame">
+  // Three on the podium needs a fourth to stand on something; two just get the list.
+  const podium = leaderboard.length >= 3 ? leaderboard.slice(0, 3) : [];
+  const rest = leaderboard.slice(podium.length);
+  // The podium builds itself once, when the page opens. Changing time frame slides instead.
+  const [opening, endOpening] = useOpening(leaderboard.length > 0, 1800);
+
+  const myIndex = leaderboard.findIndex(s => s.player.id === myPlayer?.id);
+  const me = leaderboard[myIndex];
+  const ahead = leaderboard[myIndex - 1];
+  const behind = leaderboard[myIndex + 1];
+  const story = !me
+    ? null
+    : ahead
+      ? `You're ${ordinal(myIndex + 1)}, ${formatCurrency(ahead.netProfit - me.netProfit, currency)} behind ${ahead.player.name}`
+      : behind
+        ? `You're in front, ${formatCurrency(me.netProfit - behind.netProfit, currency)} clear of ${behind.player.name}`
+        : null;
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Standings" subtitle={story ?? undefined} action={titleAside} />
+
+      <Tabs value={timeFrame} onValueChange={(v) => { endOpening(); setTimeFrame(v as TimeFrame); }}>
+        <TabsList className="grid h-[3.25rem] w-full grid-cols-4" aria-label="Time frame">
           <TabsTrigger value="week">Week</TabsTrigger>
           <TabsTrigger value="month">Month</TabsTrigger>
           <TabsTrigger value="year">Year</TabsTrigger>
@@ -60,103 +110,66 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
           description={timeFrame === 'all' ? 'Standings appear once the first session is logged.' : 'No sessions in this period. Try a longer time frame.'}
         />
       ) : (
-        <ol className="space-y-2" aria-label="Leaderboard. Choose a player for head-to-head.">
-          {leaderboard.map((stat, index) => {
-            const isTop3 = index < 3;
-            const rankDisplay = `${index + 1}`.padStart(2, '0');
-            const playerBadges = badgeMap.get(stat.player.id) || [];
-            const isMe = myPlayer?.id === stat.player.id;
-            const open = () => setH2hOpponent(stat.player);
-
-            return (
-              <li
-                key={stat.player.id}
-                className={cn(
-                  'surface pressable relative flex min-h-[68px] cursor-pointer items-center gap-3 px-3.5 py-3 hover:border-gold/30',
-                  index === 0 && 'border-gold/40 bg-[linear-gradient(100deg,hsl(var(--gold)/0.10),hsl(var(--card))_45%)]',
-                  isMe && 'ring-1 ring-gold/30'
-                )}
-              >
-                {/* The whole row is one button; the badge chips sit above it so
-                    they stay separately tappable (no nested interactive elements). */}
-                <button
-                  type="button"
-                  onClick={open}
-                  aria-label={`${stat.player.name}, rank ${index + 1}, ${formatProfit(stat.netProfit, currency)}. Open head-to-head`}
-                  className="absolute inset-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'pointer-events-none w-8 shrink-0 text-center tabular-nums',
-                    isTop3 ? 'font-display text-[1.5rem] font-semibold text-gold' : 'text-sm font-medium text-muted-foreground'
-                  )}
-                >
-                  {rankDisplay}
-                </span>
-
-                <span aria-hidden="true" className="pointer-events-none min-w-0 flex-1">
-                  <span className="flex items-center gap-1.5">
-                    <span className="truncate font-medium">{stat.player.name}</span>
-                    {isMe && <span className="shrink-0 rounded-full bg-gold/15 px-1.5 py-px text-[0.6875rem] font-semibold uppercase tracking-wide text-gold">You</span>}
-                  </span>
-                  <span className="flex flex-wrap gap-x-1 text-xs text-muted-foreground tabular-nums">
-                    <span className="whitespace-nowrap">{stat.sessionsPlayed} session{stat.sessionsPlayed !== 1 ? 's' : ''}</span>
-                    <span className="whitespace-nowrap">· {formatProfit(stat.avgProfit, currency)} avg</span>
-                  </span>
-                </span>
-
-                {/* Badges — 2 max on mobile, 4 on desktop */}
-                <span className="relative z-[1] flex max-w-[4.5rem] shrink-0 items-center justify-end overflow-hidden md:max-w-[10rem]">
-                  {playerBadges.length > 0 && (
-                    <PlayerBadges badges={playerBadges} currency={currency} size="sm" maxDisplay={2} />
-                  )}
-                </span>
-
-                <span aria-hidden="true" className={cn('pointer-events-none w-[5.5rem] shrink-0 text-right text-[0.9375rem] font-semibold tabular-nums md:w-32', stat.netProfit >= 0 ? 'profit' : 'loss')}>
-                  {formatProfit(stat.netProfit, currency)}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
-      {/* Summary Stats */}
-      {leaderboard.length > 0 && (
-        <section className="surface p-4 sm:p-5">
-          <h2 className="section-header mb-4">Summary</h2>
-          <div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-5">
-              <div className="space-y-1">
-                <div className="font-display text-[1.75rem] leading-none font-semibold tabular-nums">{filteredSessions.length}</div>
-                <div className="text-[0.6875rem] text-muted-foreground uppercase tracking-[0.12em]">Sessions</div>
-              </div>
-              <div className="space-y-1">
-                <div className="font-display text-[1.75rem] leading-none font-semibold tabular-nums">{leaderboard.length}</div>
-                <div className="text-[0.6875rem] text-muted-foreground uppercase tracking-[0.12em]">Players</div>
-              </div>
-              <div className="space-y-1">
-                <div className="font-display text-[1.75rem] leading-none font-semibold tabular-nums text-gold">
-                  {formatCurrency(
-                    leaderboard.reduce((sum, s) => sum + s.totalBuyIn, 0),
-                    currency
-                  )}
-                </div>
-                <div className="text-[0.6875rem] text-muted-foreground uppercase tracking-[0.12em]">Total Volume</div>
-              </div>
-              <div className="space-y-1">
-                <div className="font-display text-[1.75rem] leading-none font-semibold tabular-nums profit">
-                  {formatCurrency(
-                    Math.max(...leaderboard.map(s => s.netProfit)),
-                    currency
-                  )}
-                </div>
-                <div className="text-[0.6875rem] text-muted-foreground uppercase tracking-[0.12em]">Top Earner</div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <div ref={board} data-open={opening}>
+          {podium.length > 0 && (
+            <Podium
+              top={podium}
+              currency={currency}
+              myPlayerId={myPlayer?.id}
+              onOpen={(s) => setH2hOpponent(s.player)}
+              badgesFor={(id) => badgesFor(id, 2)}
+              shiftFor={shiftFor}
+            />
+          )}
+          {rest.length > 0 && (
+            <ol
+              start={podium.length + 1}
+              className={cn('surface divide-y divide-border/50', podium.length > 0 && 'rounded-t-none')}
+              aria-label="Leaderboard. Choose a player for head-to-head."
+            >
+              {rest.map((stat, i) => {
+                const rank = podium.length + i + 1;
+                const isMe = myPlayer?.id === stat.player.id;
+                return (
+                  <li
+                    key={stat.player.id}
+                    data-flip={stat.player.id}
+                    style={{ '--d': `${Math.min(i, 7) * 45}ms` } as CSSProperties}
+                    className={cn('standings-row relative flex min-h-[64px] items-center gap-3 px-3.5 py-2', isMe && 'bg-gold/[0.07]')}
+                  >
+                    {/* The whole row is one button; the badge chips sit above it so
+                        they stay separately tappable (no nested interactive elements). */}
+                    <button
+                      type="button"
+                      onClick={() => setH2hOpponent(stat.player)}
+                      aria-label={`${stat.player.name}, rank ${rank}, ${formatProfit(stat.netProfit, currency)}. Open head-to-head`}
+                      className="absolute inset-0 transition-colors hover:bg-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    />
+                    <span aria-hidden="true" className="pointer-events-none w-5 shrink-0 text-center text-sm font-medium tabular-nums text-muted-foreground">{rank}</span>
+                    <PlayerChip id={stat.player.id} name={stat.player.name} size={38} className="pointer-events-none relative" />
+                    <span className="pointer-events-none relative min-w-0 flex-1">
+                      <span className="flex items-center gap-1.5">
+                        <span aria-hidden="true" className="truncate font-medium">{isMe ? 'You' : stat.player.name}</span>
+                        {shiftFor(stat.player.id)}
+                      </span>
+                      <span aria-hidden="true" className="block whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                        {stat.sessionsPlayed} session{stat.sessionsPlayed !== 1 ? 's' : ''}
+                        <span className="hidden sm:inline">, averaging {formatProfit(stat.avgProfit, currency)}</span>
+                      </span>
+                    </span>
+                    <span className="relative z-[1] flex shrink-0 items-center">{badgesFor(stat.player.id, 2)}</span>
+                    <span aria-hidden="true" className={cn('pointer-events-none relative w-[5.25rem] shrink-0 text-right text-[0.9375rem] font-semibold tabular-nums', stat.netProfit >= 0 ? 'profit' : 'loss')}>
+                      {formatProfit(stat.netProfit, currency)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+          <p className="px-1 pt-4 text-center text-[0.8125rem] text-muted-foreground tabular-nums">
+            {leaderboard.length} players have put in {formatCurrency(leaderboard.reduce((sum, s) => sum + s.totalBuyIn, 0), currency)} over {filteredSessions.length} session{filteredSessions.length !== 1 ? 's' : ''}
+          </p>
+        </div>
       )}
 
       {h2hOpponent && (
