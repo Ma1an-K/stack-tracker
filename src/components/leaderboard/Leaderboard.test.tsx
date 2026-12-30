@@ -44,8 +44,8 @@ it('waits for the results before building it', () => {
   expect(opening(container)).toBe(true);
 });
 
-it('is simply there with reduced motion on', () => {
+it('plays with Reduce Motion on too', () => {
   reduceMotion(true);
   const { container } = render(<Leaderboard sessions={[session]} players={players} currency="$" />);
-  expect(opening(container)).toBe(false);
+  expect(opening(container)).toBe(true);
 });

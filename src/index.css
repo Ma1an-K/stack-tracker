@@ -559,12 +559,4 @@ select:-webkit-autofill {
   to { opacity: 1; transform: translateY(0); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-  .shimmer::after { display: none; }
-}
+/* Animations play whatever the phone's Reduce Motion setting says: the owner's choice. */

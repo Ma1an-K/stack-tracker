@@ -14,10 +14,6 @@ interface FeatureTourProps {
   returnFocusRef?: MutableRefObject<HTMLElement | null>;
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 // React 18 has no typed `inert` prop; an empty string renders the boolean attribute.
 const OFFSCREEN = { 'aria-hidden': true, inert: '' } as Record<string, unknown>;
 
@@ -51,7 +47,7 @@ export function FeatureTour({ open, role, onClose, returnFocusRef }: FeatureTour
     if (!track) return;
     track.scrollTo({
       left: (index + 1) * track.clientWidth,
-      behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+      behavior: 'smooth',
     });
   };
 
@@ -125,7 +121,7 @@ export function FeatureTour({ open, role, onClose, returnFocusRef }: FeatureTour
               <i
                 key={card.id}
                 className={cn(
-                  'h-1.5 rounded-full transition-all motion-reduce:transition-none',
+                  'h-1.5 rounded-full transition-all',
                   i === index ? 'w-5 bg-gold' : 'w-1.5 bg-border',
                 )}
               />

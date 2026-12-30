@@ -121,11 +121,11 @@ describe('page openings', () => {
     expect(result.current).toBeUndefined();
   });
 
-  it('are off under reduced motion', async () => {
+  it('play under Reduce Motion too', async () => {
     const { useOpening } = await load();
     const matchMedia = vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: query.includes('reduce') }) as MediaQueryList);
     const { result } = renderHook(() => useOpening(true)[0]);
-    expect(result.current).toBeUndefined();
+    expect(result.current).toBe(true);
     matchMedia.mockRestore();
   });
 });

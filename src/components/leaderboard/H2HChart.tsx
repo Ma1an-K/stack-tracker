@@ -4,7 +4,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { TrendingUp } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { formatProfit } from '@/lib/settlement/format';
-import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 
 interface H2HChartProps {
   results: { date: string; myProfit: number; opponentProfit: number }[];
@@ -43,7 +42,6 @@ export function H2HChart({ results, myName, opponentName, currency }: H2HChartPr
     });
   }, [results, myName, opponentName]);
 
-  const reduceMotion = usePrefersReducedMotion();
   const axisTick = { fontSize: 11, fill: 'hsl(var(--muted-foreground))' };
   const money = (v: number) => `${v < 0 ? '−' : ''}${currency}${Math.abs(v).toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 
@@ -107,7 +105,6 @@ export function H2HChart({ results, myName, opponentName, currency }: H2HChartPr
               strokeWidth={2}
               dot={showDots ? { r: 3, fill: 'hsl(var(--gold))', strokeWidth: 0 } : false}
               activeDot={{ r: 5 }}
-              isAnimationActive={!reduceMotion}
             />
             <Line
               type="monotone"
@@ -117,7 +114,6 @@ export function H2HChart({ results, myName, opponentName, currency }: H2HChartPr
               strokeDasharray="5 4"
               dot={showDots ? { r: 3, fill: 'hsl(var(--chart-4))', strokeWidth: 0 } : false}
               activeDot={{ r: 5 }}
-              isAnimationActive={!reduceMotion}
             />
           </LineChart>
         </ResponsiveContainer>

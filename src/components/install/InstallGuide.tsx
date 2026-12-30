@@ -120,7 +120,7 @@ function IosSteps({ inviteCode }: { inviteCode?: string }) {
           <ShareIcon className="h-5 w-5" />
         </span>
         below
-        <span className="inline-block motion-safe:animate-bounce">↓</span>
+        <span className="inline-block animate-bounce">↓</span>
       </p>
     </div>
   );

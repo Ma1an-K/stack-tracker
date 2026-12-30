@@ -3,11 +3,10 @@ import { motionLevel, noteSeen } from './familiarity';
 /**
  * One ring that expands off an element to confirm an action worked. Call it once
  * the action has succeeded, not on press. It runs in full the first few times and
- * briefly after that (see familiarity.ts); reduced-motion users get none.
+ * briefly after that (see familiarity.ts).
  */
 export function pulse(el: HTMLElement | null | undefined, key = 'default'): void {
   if (!el || typeof el.animate !== 'function') return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
 
   const id = `pulse:${key}`;
   const full = motionLevel(id, { fullUntil: 5, floor: 'brief' }) === 'full';

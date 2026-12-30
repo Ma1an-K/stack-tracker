@@ -12,13 +12,12 @@ export function useFlip(ref: RefObject<HTMLElement>, trigger: unknown): void {
     if (!root) return;
     const origin = root.getBoundingClientRect();
     const at = new Map<string, { x: number; y: number }>();
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     root.querySelectorAll<HTMLElement>('[data-flip]').forEach((el) => {
       const r = el.getBoundingClientRect();
       const id = el.dataset.flip!;
       const to = { x: r.left - origin.left, y: r.top - origin.top };
       at.set(id, to);
-      if (still || !last.current || last.current.trigger === trigger || typeof el.animate !== 'function') return;
+      if (!last.current || last.current.trigger === trigger || typeof el.animate !== 'function') return;
       const was = last.current.at.get(id);
       if (!was) {
         el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });

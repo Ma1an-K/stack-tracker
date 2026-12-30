@@ -34,7 +34,7 @@ function HomeScreen() {
         </div>
       ))}
       <div className="grid justify-items-center gap-[5px] text-[0.625rem] text-[hsl(38_20%_80%)]">
-        <img src={APP_ICON} alt="" className="h-[46px] w-[46px] rounded-[11px] motion-safe:animate-pulse" />
+        <img src={APP_ICON} alt="" className="h-[46px] w-[46px] rounded-[11px] animate-pulse" />
         Stack Tracker
       </div>
     </div>
