@@ -12,4 +12,6 @@ export function chipArt(clay: ClayName, size: number): string {
 
 /** Initials over the artwork, on a 48-unit square. */
 export const CHIP_INK = '#f6f1e7';
-export const CHIP_TEXT_SIZE = 17;
+export const CHIP_TEXT_SIZE = 14.5;
+export const CHIP_FONT = 'Inter, system-ui, sans-serif';
+export const CHIP_FONT_WEIGHT = 700;
