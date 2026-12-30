@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Plus, MoreHorizontal, Trash2, Users, Clock, Flag, Radio, UserPlus, LogOut, Undo2, ArrowRight } from 'lucide-react';
 import { LivePulse } from '@/components/sessions/LivePulse';
+import { SwipeRow } from '@/components/motion/SwipeRow';
+import { pulse } from '@/lib/motion/pulse';
 import { BuyInField } from '@/components/sessions/BuyInField';
 import { AddPlayerDialog } from '@/components/sessions/AddPlayerDialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -221,7 +223,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
                         key={amt}
                         variant="secondary"
                         className="h-11 px-0 tabular-nums"
-                        onClick={() => addBuyIn(sp.player_id, amt)}
+                        onClick={(e) => { pulse(e.currentTarget, 'buy-in'); addBuyIn(sp.player_id, amt); }}
                         aria-label={`Add ${amt} to ${name}`}
                       >
                         <Plus className="!size-3.5 text-gold" aria-hidden="true" />
@@ -300,7 +302,12 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
           </p>
         ) : (
           payments.map((p, i) => (
-            <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm">
+            <SwipeRow
+              key={i}
+              actionLabel="Remove"
+              onAction={() => removePayment(i)}
+              className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm"
+            >
               <span className="font-medium">{nameOf(p.from_player_id)}</span>
               <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
               <span className="font-medium">{nameOf(p.to_player_id)}</span>
@@ -314,7 +321,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               >
                 <Trash2 />
               </Button>
-            </div>
+            </SwipeRow>
           ))
         )}
       </section>

@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NameChip } from '@/components/live/NameChip';
+import { SwipeRow } from '@/components/motion/SwipeRow';
 import { formatCurrency } from '@/lib/settlement/format';
 import type { OneOffGame } from '@/lib/oneOff/types';
 import type { OneOffAction } from '@/lib/oneOff/reducer';
@@ -54,7 +55,13 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
         </p>
       ) : (
         game.payments.map((p, i) => (
-          <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm">
+          <SwipeRow
+            key={i}
+            actionLabel="Remove"
+            disabled={disabled}
+            onAction={() => run({ type: 'removePayment', index: i })}
+            className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm"
+          >
             <span className="font-medium">{nameOf(p.from_id)}</span>
             <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
             <span className="font-medium">{nameOf(p.to_id)}</span>
@@ -69,7 +76,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
             >
               <Trash2 />
             </Button>
-          </div>
+          </SwipeRow>
         ))
       )}
 

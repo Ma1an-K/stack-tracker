@@ -1,6 +1,9 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { EllipsisVertical } from 'lucide-react';
+import { Copy, EllipsisVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { DrawnCheck } from '@/components/motion/DrawnCheck';
+import { IconSwap } from '@/components/motion/IconSwap';
+import { pulse } from '@/lib/motion/pulse';
 import type { InstallContext } from '@/lib/installContext';
 
 export const APP_ICON = '/apple-touch-icon-120x120.png';
@@ -70,10 +73,11 @@ function CopyLink() {
     selection.addRange(range);
   };
 
-  const copy = async () => {
+  const copy = async (button: HTMLElement) => {
     try {
       await navigator.clipboard.writeText(url);
       setCopied(true);
+      pulse(button, 'copy');
     } catch {
       selectLink();
     }
@@ -82,7 +86,8 @@ function CopyLink() {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-border bg-card py-1 pl-3 pr-1 text-[0.8125rem]">
       <code ref={codeRef} className="min-w-0 flex-1 select-all truncate text-muted-foreground">{url}</code>
-      <Button variant="ghost" size="sm" className="h-11 text-gold" onClick={copy}>
+      <Button variant="ghost" size="sm" className="h-11 min-w-[5.75rem] text-gold" onClick={(e) => copy(e.currentTarget)}>
+        <IconSwap swapped={copied} from={<Copy />} to={<DrawnCheck draw={copied} />} />
         {copied ? 'Copied' : 'Copy'}
       </Button>
     </div>

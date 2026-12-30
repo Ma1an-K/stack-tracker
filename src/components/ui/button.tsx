@@ -22,7 +22,9 @@ const buttonVariants = cva(
       },
       size: {
         default: "h-11 px-5",
-        sm: "h-10 rounded-lg px-3.5 text-[0.8125rem]",
+        // 40px tall to look at, at least 44px to hit: the ::after extends the tap area.
+        // 3px, not 2: the inset is measured from inside a bordered variant's 1px border.
+        sm: "relative h-10 rounded-lg px-3.5 text-[0.8125rem] after:absolute after:inset-x-0 after:-inset-y-[3px] after:content-['']",
         lg: "h-12 px-7 text-[0.9375rem]",
         icon: "h-11 w-11",
       },

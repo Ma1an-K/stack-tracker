@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ChevronLeft, Copy, Loader2, Plus, Share2, X } from 'lucide-react';
+import { DrawnCheck } from '@/components/motion/DrawnCheck';
+import { IconSwap } from '@/components/motion/IconSwap';
+import { pulse } from '@/lib/motion/pulse';
+import { useFlash } from '@/hooks/useFlash';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { useInviteCodes } from '@/hooks/useInviteCodes';
@@ -225,8 +229,12 @@ export function HostSetupPage() {
     navigate(to);
   };
 
-  const copyLink = () => {
-    if (inviteCode && createdId) void copyInviteLink(createdId, inviteCode);
+  const [copied, flashCopied] = useFlash();
+  const copyLink = async (button: HTMLElement) => {
+    if (!inviteCode || !createdId) return;
+    if (!(await copyInviteLink(createdId, inviteCode))) return;
+    flashCopied();
+    pulse(button, 'copy');
   };
 
   const shareLink = () => {
@@ -378,8 +386,8 @@ export function HostSetupPage() {
               <Loader2 className="my-3 h-6 w-6 animate-spin text-muted-foreground" aria-label="Making your invite code" />
             )}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="secondary" onClick={copyLink} disabled={!inviteCode}>
-                <Copy />
+              <Button variant="secondary" onClick={(e) => copyLink(e.currentTarget)} disabled={!inviteCode}>
+                <IconSwap swapped={copied} from={<Copy />} to={<DrawnCheck draw={copied} />} />
                 Copy link
               </Button>
               <Button variant="secondary" onClick={shareLink} disabled={!inviteCode}>

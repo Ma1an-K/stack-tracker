@@ -66,6 +66,7 @@
     --dur-fast: 120ms;
     --dur-base: 200ms;
     --dur-sheet: 260ms;
+    --dur-expand: 280ms;
 
     /* Chrome sizes */
     --header-h: 3.5rem;
@@ -352,6 +353,121 @@ select:-webkit-autofill {
   transform: translateX(-100%);
   background: linear-gradient(90deg, transparent, hsl(40 40% 70% / 0.05), transparent);
   animation: shimmer 1.4s infinite;
+}
+
+/* ── Motion kit (src/components/motion, src/lib/motion) ── */
+
+/* Registered so the mask positions below can animate. Where @property is missing
+   the masks simply don't animate. */
+@property --reveal {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 100%;
+}
+@property --expand-fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/* IconSwap: two icons in one slot, crossfading through a blur. */
+.icon-swap {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.icon-swap > span {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition: opacity 180ms ease, transform 180ms var(--ease-out), filter 180ms ease;
+}
+.icon-swap > span:last-child,
+.icon-swap[data-swapped] > span:first-child {
+  opacity: 0;
+  transform: scale(0.5);
+  filter: blur(4px);
+}
+.icon-swap[data-swapped] > span:last-child {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* DrawnCheck: the stroke draws itself. The 1.08 start keeps the round cap hidden. */
+.drawn-check[data-draw] path {
+  stroke-dasharray: 1 2;
+  animation: check-draw 340ms var(--ease-out) 80ms backwards;
+}
+@keyframes check-draw {
+  from { stroke-dashoffset: 1.08; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* Expand: the same element grows and shrinks; its bottom edge is masked soft while it moves. */
+.expand {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-expand) var(--ease-out);
+}
+.expand[data-open] {
+  grid-template-rows: 1fr;
+}
+.expand > div {
+  min-height: 0;
+  overflow: hidden;
+  --expand-fade: 36px;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--expand-fade)), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--expand-fade)), transparent);
+  transition: --expand-fade var(--dur-expand) var(--ease-out);
+}
+.expand[data-open] > div {
+  --expand-fade: 0px;
+}
+
+/* Reveal with a mask wipe (top to bottom) instead of a flat fade. */
+.reveal-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000 var(--reveal), transparent calc(var(--reveal) + 40%));
+  mask-image: linear-gradient(to bottom, #000 var(--reveal), transparent calc(var(--reveal) + 40%));
+  animation: reveal-mask 320ms var(--ease-out) backwards;
+}
+@keyframes reveal-mask {
+  from { --reveal: -40%; transform: translateY(-4px); }
+  to { --reveal: 100%; transform: translateY(0); }
+}
+
+/* SwipeRow: clipped sideways only, so the lifted row's shadow has room above and below. */
+.swipe-row {
+  position: relative;
+  clip-path: inset(-14px 0);
+}
+.swipe-row-fg {
+  position: relative;
+  touch-action: pan-y;
+  transition: scale 160ms ease, box-shadow 160ms ease;
+}
+.swipe-row-fg[data-lifted] {
+  scale: 1.015;
+  box-shadow: 0 12px 26px -12px hsl(0 0% 0% / 0.9);
+}
+.swipe-row-action {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  width: 0;
+  overflow: hidden;
+  border-radius: 0.75rem;
+  background-color: hsl(var(--destructive));
+  color: hsl(var(--destructive-foreground));
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.swipe-row-action > span {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
 }
 
 @keyframes shimmer {

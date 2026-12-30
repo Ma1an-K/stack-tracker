@@ -2,7 +2,12 @@ import { useState } from 'react';
 import { ActionError, SessionWithPlayers } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { format, parseISO } from 'date-fns';
-import { ChevronDown, Edit, Trash2, CheckCircle2, ArrowRight, Share2, Check, Loader2 } from 'lucide-react';
+import { ChevronDown, Edit, Trash2, CheckCircle2, ArrowRight, Share2, Loader2 } from 'lucide-react';
+import { DrawnCheck } from '@/components/motion/DrawnCheck';
+import { Expand } from '@/components/motion/Expand';
+import { IconSwap } from '@/components/motion/IconSwap';
+import { useFlash } from '@/hooks/useFlash';
+import { pulse } from '@/lib/motion/pulse';
 import { cn } from '@/lib/utils';
 import { toast } from '@/hooks/use-toast';
 import { formatCurrency, formatProfit } from '@/lib/settlement/format';
@@ -47,13 +52,20 @@ export function SessionCard({
   const [settling, setSettling] = useState(false);
   const contentId = `session-${session.id}`;
 
-  const handleMarkSettled = async () => {
+  // Settled while this card was on screen: the badge's check draws itself once.
+  const [justSettled, setJustSettled] = useState(false);
+
+  const handleMarkSettled = async (button: HTMLElement) => {
     if (!onMarkSettled) return;
+    const settle = !session.is_settled;
     setSettling(true);
-    await onMarkSettled(!session.is_settled);
+    const { error } = await onMarkSettled(settle);
     setSettling(false);
+    if (error) return;
+    setJustSettled(settle);
+    if (settle) pulse(button, 'settle');
   };
-  const [copied, setCopied] = useState(false);
+  const [copied, flashCopied] = useFlash();
 
   const payments = session.session_payments ?? [];
   const settlement = settleSession(session.session_players, payments);
@@ -92,7 +104,7 @@ export function SessionCard({
     return lines.join('\n');
   };
 
-  const handleShare = async () => {
+  const handleShare = async (button: HTMLElement) => {
     const text = buildShareText();
 
     if (navigator.share) {
@@ -108,9 +120,8 @@ export function SessionCard({
     // Fallback: copy to clipboard
     try {
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      toast({ title: 'Copied to clipboard' });
-      setTimeout(() => setCopied(false), 2000);
+      flashCopied();
+      pulse(button, 'copy');
     } catch {
       toast({ title: 'Failed to copy', variant: 'destructive' });
     }
@@ -138,7 +149,7 @@ export function SessionCard({
             <span className="truncate font-semibold">{format(parseISO(session.date), 'EEEE')}</span>
             {session.is_settled && (
               <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-success">
-                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                <DrawnCheck draw={justSettled} strokeWidth={3} className="h-3 w-3" />
                 Settled
               </span>
             )}
@@ -165,8 +176,8 @@ export function SessionCard({
         <span className="sr-only">{expanded ? 'Hide details' : 'Show results and settlements'}</span>
       </button>
 
-      {expanded && (
-        <div id={contentId} className="space-y-5 border-t border-border/50 p-4 pt-4 animate-fade-in">
+      <Expand open={expanded} id={contentId}>
+        <div className="space-y-5 border-t border-border/50 p-4 pt-4">
           {session.notes && (
             <p className="text-sm text-muted-foreground">{session.notes}</p>
           )}
@@ -262,14 +273,14 @@ export function SessionCard({
 
           {/* Actions */}
           <div className="grid grid-cols-2 gap-2 border-t border-border/50 pt-4">
-            <Button variant="secondary" onClick={handleShare}>
-              {copied ? <Check /> : <Share2 />}
+            <Button variant="secondary" onClick={(e) => handleShare(e.currentTarget)}>
+              <IconSwap swapped={copied} from={<Share2 />} to={<DrawnCheck draw={copied} />} />
               {copied ? 'Copied' : 'Share'}
             </Button>
             {onMarkSettled && (
               <Button
                 variant={session.is_settled ? 'secondary' : 'default'}
-                onClick={handleMarkSettled}
+                onClick={(e) => handleMarkSettled(e.currentTarget)}
                 disabled={settling || actionsDisabled}
               >
                 {settling ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}
@@ -311,7 +322,7 @@ export function SessionCard({
             )}
           </div>
         </div>
-      )}
+      </Expand>
     </article>
   );
 }

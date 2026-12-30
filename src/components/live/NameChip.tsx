@@ -1,4 +1,5 @@
 import { Check, Plus } from 'lucide-react';
+import { IconSwap } from '@/components/motion/IconSwap';
 import { cn } from '@/lib/utils';
 
 /** Large tappable name chip used for seat selection and payment pickers. */
@@ -14,7 +15,7 @@ export function NameChip({ on, onClick, children, disabled }: { on: boolean; onC
         on ? 'gold-fill border-transparent text-primary-foreground' : 'border-border/80 bg-secondary/70 hover:border-gold/40 hover:bg-accent'
       )}
     >
-      {on ? <Check className="h-4 w-4" aria-hidden="true" /> : <Plus className="h-4 w-4 text-gold" aria-hidden="true" />}
+      <IconSwap swapped={on} from={<Plus className="h-4 w-4 text-gold" />} to={<Check className="h-4 w-4" />} />
       {children}
     </button>
   );
