@@ -22,7 +22,7 @@ export function createSupabaseMock() {
     const calls: [string, ...unknown[]][] = [];
     let promise: Promise<{ data: unknown; error: unknown }> | null = null;
     const builder: Record<string, unknown> = {};
-    for (const m of ["select", "eq", "in", "single", "maybeSingle", "order", "update", "insert", "delete"]) {
+    for (const m of ["select", "eq", "is", "in", "single", "maybeSingle", "order", "update", "insert", "delete"]) {
       builder[m] = (...args: unknown[]) => {
         calls.push([m, ...args]);
         return builder;
