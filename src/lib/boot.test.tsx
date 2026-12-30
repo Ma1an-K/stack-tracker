@@ -10,6 +10,8 @@ async function load() {
   const { SplashScreen } = await import('@/components/common/SplashScreen');
   return { ...boot, useOpening, SplashScreen, el: document.getElementById('boot')! };
 }
+/** Long enough for the first frame to be drawn. */
+const FRAMES = 50;
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 beforeEach(() => void vi.useFakeTimers());
@@ -23,7 +25,7 @@ describe('loading screen', () => {
     const { releaseBoot, isBooted, el } = await load();
     expect(isBooted()).toBe(false);
     releaseBoot();
-    await wait(1);
+    await wait(FRAMES);
     expect(isBooted()).toBe(true);
     expect(el).toHaveAttribute('data-leaving');
     await wait(300);
@@ -40,7 +42,7 @@ describe('loading screen', () => {
     await wait(2000);
     expect(isBooted()).toBe(false);
     view.rerender(<p>Page</p>);
-    await wait(1);
+    await wait(FRAMES);
     expect(isBooted()).toBe(true);
   });
 
@@ -51,6 +53,19 @@ describe('loading screen', () => {
     await wait(600);
     expect(isBooted()).toBe(false);
     await wait(400);
+    expect(isBooted()).toBe(true);
+  });
+
+  it('waits for the chips even when the app is ready before the first frame', async () => {
+    const { releaseBoot, isBooted, el } = await load();
+    let drawn = false;
+    requestAnimationFrame(() => (drawn = true));
+    // As in Safari: no animations exist until a frame has been drawn.
+    el.getAnimations = () => (drawn ? [{ animationName: 'boot-drop', finished: new Promise((r) => setTimeout(r, 600)) }] : []) as unknown as Animation[];
+    releaseBoot();
+    await wait(500);
+    expect(isBooted()).toBe(false);
+    await wait(200);
     expect(isBooted()).toBe(true);
   });
 
@@ -81,7 +96,7 @@ describe('page openings', () => {
     await wait(5000);
     expect(result.current).toBe(true);
     releaseBoot();
-    await wait(1);
+    await wait(FRAMES);
     await wait(900);
     expect(result.current).toBe(true);
     await wait(200);

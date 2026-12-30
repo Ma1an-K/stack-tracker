@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { CHIP_INK, CHIP_TEXT_SIZE, chipArt } from '@/lib/chipArt';
+import { CHIP_FONT, CHIP_FONT_WEIGHT, CHIP_INK, CHIP_TEXT_SIZE, chipArt } from '@/lib/chipArt';
 import { CLAYS, chipOf, initialsOf, useRosterVersion, type ClayName } from '@/lib/playerChips';
 import { cn } from '@/lib/utils';
 
@@ -22,7 +22,7 @@ export function PlayerChip({ id, name, size = 36, className, clay: preview }: Pl
     <svg viewBox="0 0 48 48" width={size} height={size} aria-hidden="true" className={cn('player-chip shrink-0', className)}>
       <circle cx="24" cy="24" r="21" fill="#0c0b0a" stroke={chip.clay.rim} strokeWidth="4" />
       <image href={chipArt(chip.clay.name, size)} width="48" height="48" />
-      <text x="24" y="24.4" textAnchor="middle" dominantBaseline="central" fill={CHIP_INK} fontFamily="Fraunces, Georgia, serif" fontSize={CHIP_TEXT_SIZE} fontWeight="600">
+      <text x="24" y="24.4" textAnchor="middle" dominantBaseline="central" fill={CHIP_INK} fontFamily={CHIP_FONT} fontSize={CHIP_TEXT_SIZE} fontWeight={CHIP_FONT_WEIGHT}>
         {initialsOf(chip.name)}
       </text>
     </svg>

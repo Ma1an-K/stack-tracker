@@ -124,11 +124,11 @@ export function useRosterVersion(): number {
   );
 }
 
-/** "Maya" is Ma, "Tom Reed" is TR: two letters tell Sam from Sid. */
+/** "Maya" is MA, "Tom Reed" is TR: two letters tell Sam from Sid. Capitals, so "Al" can't read as "AI". */
 export function initialsOf(name: string): string {
   const words = name.trim().split(/\s+/).filter(Boolean);
   if (words.length === 0) return '?';
   if (words.length > 1) return ([...words[0]][0] + [...words[words.length - 1]][0]).toUpperCase();
   const [a, b = ''] = [...words[0]];
-  return a.toUpperCase() + b.toLowerCase();
+  return (a + b).toUpperCase();
 }

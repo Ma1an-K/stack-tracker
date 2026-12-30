@@ -59,7 +59,7 @@ describe('chip colours', () => {
 });
 
 describe('initialsOf', () => {
-  it.each([['Maya', 'Ma'], ['tom reed', 'TR'], ['Ann Marie Lee', 'AL'], ['J', 'J'], ['  ', '?'], ['👑 Sam', '👑S']])('%s is %s', (name, initials) => {
+  it.each([['Maya', 'MA'], ['Alex', 'AL'], ['tom reed', 'TR'], ['Ann Marie Lee', 'AL'], ['J', 'J'], ['  ', '?'], ['👑 Sam', '👑S']])('%s is %s', (name, initials) => {
     expect(initialsOf(name)).toBe(initials);
   });
 });

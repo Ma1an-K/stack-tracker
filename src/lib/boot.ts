@@ -22,7 +22,17 @@ function setUp(next: boolean) {
   listeners.forEach((l) => l());
 }
 
+/** Resolves once a frame has been drawn; the timer covers a tab in the background, which draws none. */
+const painted = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, LAND_CAP_MS);
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+
 async function chipsLanded(boot: HTMLElement) {
+  // Safari can have the app ready before it first draws the page. Until then the chips
+  // have no animations to wait for, and the loading screen would go without being seen.
+  await painted();
   const drops = (boot.getAnimations?.({ subtree: true }) ?? []).filter((a) => (a as CSSAnimation).animationName === 'boot-drop');
   await Promise.race([
     Promise.allSettled(drops.map((a) => a.finished)),

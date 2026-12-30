@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { chipOf, initialsOf } from '@/lib/playerChips';
-import { CHIP_INK, CHIP_TEXT_SIZE, chipArt } from '@/lib/chipArt';
+import { CHIP_FONT, CHIP_FONT_WEIGHT, CHIP_INK, CHIP_TEXT_SIZE, chipArt } from '@/lib/chipArt';
 import { formatCurrency, formatProfit } from '@/lib/settlement/format';
 import { listNames, type Recap } from './recap';
 
@@ -19,7 +19,7 @@ async function loadChip(id: string, name: string): Promise<HTMLImageElement> {
 function drawChip(ctx: CanvasRenderingContext2D, art: HTMLImageElement, name: string, x: number, y: number, r: number) {
   ctx.drawImage(art, x - r, y - r, r * 2, r * 2);
   ctx.fillStyle = CHIP_INK;
-  ctx.font = `600 ${(r * CHIP_TEXT_SIZE) / 24}px ${DISPLAY}`;
+  ctx.font = `${CHIP_FONT_WEIGHT} ${(r * CHIP_TEXT_SIZE) / 24}px ${CHIP_FONT}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(initialsOf(name), x, y + r * 0.03);
@@ -28,7 +28,7 @@ function drawChip(ctx: CanvasRenderingContext2D, art: HTMLImageElement, name: st
 
 /** The night as one portrait picture, sized for a group chat. */
 export async function drawRecap(recap: Recap, homegameName: string, currency: string): Promise<HTMLCanvasElement> {
-  await Promise.all([document.fonts?.load(`500 60px Fraunces`), document.fonts?.load(`600 40px Inter`)]).catch(() => {});
+  await Promise.all([document.fonts?.load(`500 60px Fraunces`), document.fonts?.load(`600 40px Inter`), document.fonts?.load(`${CHIP_FONT_WEIGHT} 40px Inter`)]).catch(() => {});
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
