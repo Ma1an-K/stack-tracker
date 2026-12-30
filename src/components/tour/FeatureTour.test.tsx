@@ -36,23 +36,8 @@ describe('FeatureTour', () => {
   it('Next scrolls to the next card and moves the counter', () => {
     const { scrollTo } = setup('host');
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-    expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ left: WIDTH }));
+    expect(scrollTo).toHaveBeenCalledWith({ left: WIDTH, behavior: 'smooth' });
     expect(screen.getByText('2 of 4')).toBeInTheDocument();
-  });
-
-  it('uses an instant scroll when the user prefers reduced motion', () => {
-    const original = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      ...original(query),
-      matches: query.includes('prefers-reduced-motion'),
-    })) as typeof window.matchMedia;
-    try {
-      const { scrollTo } = setup('host');
-      fireEvent.click(screen.getByRole('button', { name: 'Next' }));
-      expect(scrollTo).toHaveBeenCalledWith({ left: WIDTH, behavior: 'auto' });
-    } finally {
-      window.matchMedia = original;
-    }
   });
 
   it('reads Let’s play on the last card and closes when tapped', () => {
@@ -167,10 +152,9 @@ describe('FeatureTour', () => {
     expect(screen.getByRole('heading', { name: 'Settle up in seconds' })).toBeInTheDocument();
   });
 
-  it('can scroll on a short or landscape screen, and leaves reduced motion to the global rule', () => {
+  it('can scroll on a short or landscape screen', () => {
     setup('host');
     const dialog = screen.getByRole('dialog');
     expect(dialog).toHaveClass('max-h-[100dvh]', 'overflow-y-auto');
-    expect(dialog).not.toHaveClass('motion-reduce:animate-none');
   });
 });

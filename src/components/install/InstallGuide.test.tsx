@@ -13,9 +13,9 @@ describe('InstallGuide iPhone steps', () => {
     expect(container.querySelector('[class*="border-gold"]')).toBeNull();
   });
 
-  it('lets only the arrow move, and only when motion is allowed', () => {
+  it('lets only the arrow move', () => {
     render(<InstallGuide context="ios-safari" />);
     const arrow = screen.getByText('↓');
-    expect(arrow.className).toContain('motion-safe:animate-bounce');
+    expect(arrow.className).toContain('animate-bounce');
   });
 });

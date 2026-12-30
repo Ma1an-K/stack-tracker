@@ -198,12 +198,7 @@
         74% { transform: translateY(-20px) rotate(-5deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
         92% { transform: translateY(-3px); }
       }
-      @media (prefers-reduced-motion: no-preference) {
-        .boot-stack span { animation: boot-hop 1.7s calc(var(--wait) + 1000ms) infinite; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .boot-stack i, .boot-name { animation: none; }
-      }
+      .boot-stack span { animation: boot-hop 1.7s calc(var(--wait) + 1000ms) infinite; }
       /* The page waits behind it: openings start when it lifts. */
       #boot:not([hidden]):not([data-leaving]) ~ #root :is(*, *::before, *::after) { animation-play-state: paused !important; }
     </style>

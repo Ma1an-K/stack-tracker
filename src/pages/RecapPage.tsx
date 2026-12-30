@@ -6,7 +6,6 @@ import { Crown, Loader2, Share2, X } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { useSessions } from '@/hooks/useSessions';
-import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -31,7 +30,6 @@ export function RecapPage() {
   const { homegame } = useAuthContext();
   const { sessions, loading } = useSessions(homegame?.id);
   const { players, loading: playersLoading } = usePlayers(homegame?.id);
-  const still = usePrefersReducedMotion();
   const [skipped, setSkipped] = useState(false);
   const [sharing, setSharing] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
@@ -56,7 +54,7 @@ export function RecapPage() {
     }
   };
 
-  const play = fresh && !still && !skipped;
+  const play = fresh && !skipped;
   const count = recap?.results.length ?? 0;
   const winnerAt = 350 + count * ROW_MS + 200;
   const restAt = winnerAt + 900;
