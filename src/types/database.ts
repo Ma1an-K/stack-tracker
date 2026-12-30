@@ -60,6 +60,8 @@ export interface Player {
   name: string;
   is_active: boolean;
   user_id: string | null;
+  /** The chip they picked; none means one is dealt by join order. */
+  chip?: string | null;
   created_at: string;
   updated_at: string;
 }
