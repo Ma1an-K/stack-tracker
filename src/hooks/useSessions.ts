@@ -116,11 +116,6 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
         console.error('Push notification error (non-blocking):', pushErr);
       }
 
-      toast({
-        title: 'Success',
-        description: 'Session logged successfully',
-      });
-      
       await fetchSessions();
       return { error: null, session: sessionData };
     } catch (err) {

@@ -56,9 +56,10 @@ export function NewSessionPage() {
     if (!result.error) {
       clearStale();
       if (fromLive) await finish();
-      // Land on the result: Sessions opens the newest card with its settlement.
+      // Land on the result, played back once. Without an id, the newest card in Sessions.
       const newId = (result as { session?: { id?: string } }).session?.id;
-      navigate('/sessions', { state: { expandLatest: true, expandSessionId: newId } });
+      if (newId) navigate(`/recap/${newId}`, { state: { fresh: true } });
+      else navigate('/sessions', { state: { expandLatest: true } });
       if (homegameWasEmpty) void isAccountsFirstSession().then((first) => firstSuccess('session', first));
     }
     return result;

@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import type { GameSummary } from '@/lib/settlement/settle';
 import type { OneOffGame } from '@/lib/oneOff/types';
 import type { OneOffAction } from '@/lib/oneOff/reducer';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { MoneyField } from './MoneyField';
 import { NameField } from './NameField';
 
@@ -48,13 +49,16 @@ export function SettlePlayers({ game, summary, run, disabled = false }: SettlePl
         return (
           <div key={p.id} className="rounded-xl border border-border/60 bg-muted/40 p-2">
             <div className="grid grid-cols-[1fr_1fr_2.75rem] sm:grid-cols-[1fr_6.5rem_6.5rem_2.75rem] items-center gap-1.5">
-              <NameField
-                className="col-span-3 sm:col-span-1"
-                value={p.name}
-                label={`Name for ${p.name}`}
-                disabled={disabled}
-                onCommit={name => run({ type: 'renamePlayer', id: p.id, name })}
-              />
+              <div className="col-span-3 flex min-w-0 items-center gap-2 pl-0.5 sm:col-span-1">
+                <PlayerChip id={p.id} name={p.name} size={34} />
+                <NameField
+                  className="min-w-0 flex-1"
+                  value={p.name}
+                  label={`Name for ${p.name}`}
+                  disabled={disabled}
+                  onCommit={name => run({ type: 'renamePlayer', id: p.id, name })}
+                />
+              </div>
               <MoneyField
                 value={p.buy_in}
                 currency={currency}

@@ -9,6 +9,8 @@ import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Plus, MoreHorizontal, Trash2, Users, Clock, Flag, Radio, UserPlus, LogOut, Undo2, ArrowRight } from 'lucide-react';
 import { LivePulse } from '@/components/sessions/LivePulse';
+import { PlayerChip } from '@/components/players/PlayerChip';
+import { CountUp } from '@/components/motion/CountUp';
 import { SwipeRow } from '@/components/motion/SwipeRow';
 import { pulse } from '@/lib/motion/pulse';
 import { BuyInField } from '@/components/sessions/BuyInField';
@@ -132,7 +134,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
           </div>
           <div className="shrink-0 text-right">
             <div className="text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground">On the table</div>
-            <div className="font-display text-[2.4rem] font-semibold leading-none tabular-nums text-gold">{formatCurrency(totalPot, currency)}</div>
+            <div className="font-display text-[2.4rem] font-semibold leading-none tabular-nums text-gold"><CountUp value={totalPot} format={v => formatCurrency(v, currency)} /></div>
           </div>
         </div>
       </section>
@@ -153,7 +155,8 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
           return (
             <div key={sp.player_id} className={cn('rounded-xl border border-border/60 bg-muted/40 p-3', left && 'opacity-80')}>
               <div className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2 font-medium">
+                <span className="flex min-w-0 items-center gap-2.5 font-medium">
+                  <PlayerChip id={sp.player_id} name={name} size={36} className={cn(left && 'opacity-50 grayscale')} />
                   <span className="truncate">{name}</span>
                   {left && (
                     <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
@@ -308,8 +311,10 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               onAction={() => removePayment(i)}
               className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm"
             >
+              <PlayerChip id={p.from_player_id} name={nameOf(p.from_player_id)} size={26} />
               <span className="font-medium">{nameOf(p.from_player_id)}</span>
               <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+              <PlayerChip id={p.to_player_id} name={nameOf(p.to_player_id)} size={26} />
               <span className="font-medium">{nameOf(p.to_player_id)}</span>
               <span className="ml-auto font-semibold tabular-nums text-gold">{formatCurrency(Number(p.amount), currency)}</span>
               <Button
@@ -441,6 +446,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
                 {seated.map(sp => (
                   <NameChip
                     key={sp.player_id}
+                    playerId={sp.player_id}
                     on={payFrom === sp.player_id}
                     onClick={() => { setPayFrom(sp.player_id); if (payTo === sp.player_id) setPayTo(''); }}
                   >
@@ -453,7 +459,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               <p className="text-[0.8125rem] font-medium text-secondary-foreground">To</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Who received it">
                 {seated.filter(sp => sp.player_id !== payFrom).map(sp => (
-                  <NameChip key={sp.player_id} on={payTo === sp.player_id} onClick={() => setPayTo(sp.player_id)}>
+                  <NameChip key={sp.player_id} playerId={sp.player_id} on={payTo === sp.player_id} onClick={() => setPayTo(sp.player_id)}>
                     {nameOf(sp.player_id)}
                   </NameChip>
                 ))}

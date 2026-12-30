@@ -149,9 +149,78 @@
       ]
     }
     </script>
+
+    <!-- boot: the loading screen. Inline so it paints before any JavaScript; src/lib/boot.ts takes it down. -->
+    <link rel="preload" as="image" type="image/webp" href="/src/assets/splash-chip.webp" />
+    <style>
+      #boot {
+        position: fixed; inset: 0; z-index: 100;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        background: radial-gradient(22rem 18rem at 50% 46%, hsl(40 58% 56% / 0.13), transparent 70%), #0b0a09;
+        color: #f1ece4; transition: opacity 240ms ease-out;
+      }
+      #boot[hidden] { display: none; }
+      #boot[data-leaving] { opacity: 0; pointer-events: none; }
+      .boot-stack { position: relative; width: 132px; height: 136px; transition: transform 240ms cubic-bezier(0.4, 0, 1, 1); }
+      #boot[data-leaving] .boot-stack { transform: translateY(-18px) scale(1.05); }
+      .boot-stack::before {
+        content: ""; position: absolute; left: -16px; right: -16px; bottom: -14px; height: 44px;
+        background: radial-gradient(closest-side, #000, transparent);
+      }
+      .boot-stack span { position: absolute; inset: 0; }
+      .boot-stack i {
+        position: absolute; left: var(--x); bottom: calc(var(--n) * 15px); width: 132px; height: 75px;
+        background: url("/src/assets/splash-chip.webp") center / 100% 100% no-repeat;
+        animation: boot-drop 300ms calc(var(--n) * 85ms) backwards;
+      }
+      .boot-name {
+        margin: 30px 0 0; font: 600 1.5rem/1.2 Fraunces, Georgia, serif; letter-spacing: -0.01em;
+        animation: boot-in 260ms 380ms ease-out backwards;
+      }
+      .boot-slow {
+        margin: 10px 0 0; font: 400 0.875rem/1.4 Inter, system-ui, sans-serif; color: #a39b8f;
+        animation: boot-in 260ms 9s ease-out backwards;
+      }
+      @keyframes boot-drop {
+        0% { opacity: 0; transform: translateY(-120px) rotate(-7deg); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6); }
+        25% { opacity: 1; }
+        72% { transform: none; animation-timing-function: ease-out; }
+        85% { transform: translateY(-4px); animation-timing-function: ease-in; }
+      }
+      @keyframes boot-in { from { opacity: 0; } }
+      /* Still waiting: the top chip hops, so it never looks stuck. */
+      @keyframes boot-hop {
+        0%, 62%, 86%, 100% { transform: none; animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+        74% { transform: translateY(-20px) rotate(-5deg); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+        92% { transform: translateY(-3px); }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .boot-stack span { animation: boot-hop 1.7s 700ms infinite; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-stack i, .boot-name { animation: none; }
+      }
+      /* The page waits behind it: openings start when it lifts. */
+      #boot:not([hidden]):not([data-leaving]) ~ #root :is(*, *::before, *::after) { animation-play-state: paused !important; }
+    </style>
+    <noscript><style>#boot { display: none; }</style></noscript>
+    <!-- /boot -->
   </head>
 
   <body>
+    <!-- boot -->
+    <div id="boot" aria-hidden="true">
+      <div class="boot-stack">
+        <i style="--n: 0; --x: -3px"></i>
+        <i style="--n: 1; --x: 2px"></i>
+        <i style="--n: 2; --x: -1px"></i>
+        <i style="--n: 3; --x: 3px"></i>
+        <span><i style="--n: 4; --x: 0px"></i></span>
+      </div>
+      <p class="boot-name">Stack Tracker</p>
+      <p class="boot-slow">Still loading. Check your connection.</p>
+    </div>
+    <!-- /boot -->
     <div id="root"></div>
     <noscript>
       <main style="max-width:760px;margin:40px auto;padding:0 24px;font-family:system-ui,-apple-system,sans-serif;color:#f1ece4;background:#0b0a09;">

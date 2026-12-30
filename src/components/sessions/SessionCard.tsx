@@ -1,8 +1,10 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { ActionError, SessionWithPlayers } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { format, parseISO } from 'date-fns';
-import { ChevronDown, Edit, Trash2, CheckCircle2, ArrowRight, Share2, Loader2 } from 'lucide-react';
+import { ChevronDown, Crown, Edit, Trash2, CheckCircle2, ArrowRight, Share2, Loader2 } from 'lucide-react';
 import { DrawnCheck } from '@/components/motion/DrawnCheck';
 import { Expand } from '@/components/motion/Expand';
 import { IconSwap } from '@/components/motion/IconSwap';
@@ -146,29 +148,28 @@ export function SessionCard({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
-            <span className="truncate font-semibold">{format(parseISO(session.date), 'EEEE')}</span>
-            {session.is_settled && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-2 py-0.5 text-[0.6875rem] font-semibold text-success">
-                <DrawnCheck draw={justSettled} strokeWidth={3} className="h-3 w-3" />
-                Settled
-              </span>
+            {top && topProfit > 0 ? (
+              <>
+                <PlayerChip id={top.player_id} name={top.player.name} size={26} />
+                <span className="truncate font-semibold">{top.player.name}</span>
+                <span className="profit shrink-0 text-sm font-semibold tabular-nums">{formatProfit(topProfit, currency)}</span>
+              </>
+            ) : (
+              <span className="truncate font-semibold">Nobody finished up</span>
             )}
           </div>
-          <div className="mt-0.5 flex min-w-0 items-center gap-2 whitespace-nowrap text-[0.8125rem] text-muted-foreground">
-            <span className="shrink-0">{session.session_players.length} players</span>
-            <span aria-hidden="true" className="shrink-0">·</span>
-            <span className="shrink-0 font-medium tabular-nums text-gold">{formatCurrency(totalPot, currency)}</span>
-            {!expanded && top && topProfit > 0 && (
-              <>
-                <span aria-hidden="true" className="hidden shrink-0 min-[420px]:inline">·</span>
-                <span className="hidden min-w-0 items-center gap-1 min-[420px]:flex">
-                  <span className="truncate">{top.player.name}</span>
-                  <span className="profit shrink-0 tabular-nums">{formatProfit(topProfit, currency)}</span>
-                </span>
-              </>
-            )}
+          <div className="mt-1 flex min-w-0 items-center gap-2 whitespace-nowrap text-[0.8125rem] text-muted-foreground">
+            <span className="truncate tabular-nums">
+              {format(parseISO(session.date), 'EEE')}, {session.session_players.length} players, {formatCurrency(totalPot, currency)}
+            </span>
           </div>
         </div>
+        {session.is_settled && (
+          <span className="inline-flex shrink-0 items-center text-success">
+            <DrawnCheck draw={justSettled} strokeWidth={3} className="h-4 w-4" />
+            <span className="sr-only">Settled</span>
+          </span>
+        )}
         <ChevronDown
           className={cn('h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-200', expanded && 'rotate-180 text-gold')}
           aria-hidden="true"
@@ -178,6 +179,13 @@ export function SessionCard({
 
       <Expand open={expanded} id={contentId}>
         <div className="space-y-5 border-t border-border/50 p-4 pt-4">
+          <Button asChild variant="outline" className="w-full">
+            <Link to={`/recap/${session.id}`}>
+              <Crown className="text-gold" />
+              See the recap
+            </Link>
+          </Button>
+
           {session.notes && (
             <p className="text-sm text-muted-foreground">{session.notes}</p>
           )}
@@ -193,7 +201,10 @@ export function SessionCard({
                       key={sp.id}
                       className="flex items-center justify-between gap-2 px-3 py-2.5"
                     >
-                      <span className="font-medium text-sm truncate min-w-0">{sp.player.name}</span>
+                      <span className="flex min-w-0 items-center gap-2.5 text-sm font-medium">
+                        <PlayerChip id={sp.player_id} name={sp.player.name} size={28} />
+                        <span className="truncate">{sp.player.name}</span>
+                      </span>
                       <div className="flex items-center gap-2 flex-shrink-0">
                         <span className="hidden sm:block text-xs text-muted-foreground tabular-nums">
                           {formatCurrency(Number(sp.buy_in), currency)} → {formatCurrency(Number(sp.cash_out), currency)}
@@ -219,8 +230,10 @@ export function SessionCard({
                     className="flex min-h-[44px] items-center gap-2 px-3 py-2.5 rounded-xl bg-muted/40 text-sm"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5 text-success shrink-0" />
+                    <PlayerChip id={p.from_player_id} name={p.from_player.name} size={26} />
                     <span className="font-medium">{p.from_player.name}</span>
                     <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                    <PlayerChip id={p.to_player_id} name={p.to_player.name} size={26} />
                     <span className="font-medium">{p.to_player.name}</span>
                     <span className="ml-auto font-semibold tabular-nums text-muted-foreground">
                       {formatCurrency(Number(p.amount), currency)}
@@ -254,8 +267,10 @@ export function SessionCard({
                       key={i}
                       className="flex min-h-[44px] items-center gap-2 px-3 py-2.5 rounded-xl bg-muted/40 text-sm"
                     >
+                      <PlayerChip id={transfer.from.id} name={transfer.from.name} size={26} />
                       <span className="font-medium">{transfer.from.name}</span>
                       <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
+                      <PlayerChip id={transfer.to.id} name={transfer.to.name} size={26} />
                       <span className="font-medium">{transfer.to.name}</span>
                       <span className="ml-auto font-semibold text-gold tabular-nums">
                         {formatCurrency(transfer.amount, currency)}

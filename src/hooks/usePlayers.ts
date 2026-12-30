@@ -1,7 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Player } from '@/types/database';
 import { toast } from '@/hooks/use-toast';
+import { registerRoster } from '@/lib/playerChips';
 import { logError } from '@/lib/errorLog';
 
 export function usePlayers(homegameId: string | undefined) {
@@ -19,6 +20,7 @@ export function usePlayers(homegameId: string | undefined) {
         .order('name');
 
       if (error) throw error;
+      registerRoster(data as Player[]);
       setPlayers(data as Player[]);
     } catch (err) {
       console.error('Error fetching players:', err);
@@ -37,6 +39,11 @@ export function usePlayers(homegameId: string | undefined) {
       fetchPlayers();
     }
   }, [homegameId, fetchPlayers]);
+
+  // Adding a player deals them a chip straight away, not on the next load.
+  useLayoutEffect(() => {
+    if (players.length > 0) registerRoster(players);
+  }, [players]);
 
   /**
    * linkUserId links the new player to an account (host setup adds the owner as

@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns';
 import { useLiveSession } from '@/contexts/LiveSessionContext';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { formatCurrency } from '@/lib/settlement/format';
+import { ChipRow } from '@/components/players/PlayerChip';
 import { LivePulse } from './LivePulse';
 
 /** Resume card for the dashboard and sessions list. Renders nothing when no game is live. */
@@ -36,6 +37,7 @@ export function LiveSessionCard() {
           <div className="mt-1 text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground">bought in</div>
         </div>
       </div>
+      <ChipRow className="mt-3.5" size={32} max={9} ids={liveSession.players.filter(p => p.cash_out === undefined).map(p => p.player_id)} />
       <div className="mt-4 flex h-11 items-center justify-center gap-2 rounded-lg bg-gold/15 text-sm font-semibold text-gold">
         Back to the table
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

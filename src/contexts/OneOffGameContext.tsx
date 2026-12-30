@@ -1,4 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, ReactNode } from 'react';
+import { registerSeats } from '@/lib/playerChips';
 import { useAuthContext } from '@/contexts/AuthContext';
 import type { OneOffGame } from '@/lib/oneOff/types';
 import { oneOffReducer, type OneOffAction } from '@/lib/oneOff/reducer';
@@ -73,6 +74,11 @@ export function OneOffGameProvider({ children }: { children: ReactNode }) {
     setSlot(current);
   }
   const { game, storageOk } = current;
+  // Deals each Player their chip colour before the game is painted.
+  const seats = game?.players;
+  useLayoutEffect(() => {
+    if (seats) registerSeats(seats);
+  }, [seats]);
   // The latest slot, read synchronously so dispatch can return the reducer's error.
   const slotRef = useRef(current);
   slotRef.current = current;

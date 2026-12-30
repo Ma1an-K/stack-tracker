@@ -1,3 +1,4 @@
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { useState } from 'react';
 import { ActionError, Player, SessionPaymentInput, SessionWithPlayers } from '@/types/database';
 import { Button } from '@/components/ui/button';
@@ -307,8 +308,9 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
                 onClick={() => addPlayer(player.id)}
                 className="pressable inline-flex h-11 items-center gap-1.5 rounded-full border border-border/80 bg-secondary/70 px-4 text-sm font-medium hover:border-gold/40 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Plus className="h-4 w-4 text-gold" aria-hidden="true" />
+                <PlayerChip id={player.id} name={player.name} size={30} className="-ml-2.5" />
                 {player.name}
+                <Plus className="h-4 w-4 text-gold" aria-hidden="true" />
               </button>
             ))}
             {onAddPlayer && (
@@ -374,7 +376,10 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
               return (
                 <li key={entry.player_id} className="rounded-xl border border-border/60 bg-muted/40 p-3">
                   <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="truncate font-medium">{getPlayerName(entry.player_id)}</span>
+                    <span className="flex min-w-0 items-center gap-2.5 font-medium">
+                      <PlayerChip id={entry.player_id} name={getPlayerName(entry.player_id)} size={32} />
+                      <span className="truncate">{getPlayerName(entry.player_id)}</span>
+                    </span>
                     <span className="flex items-center gap-1">
                       {net !== null && (
                         <span className={cn('text-sm font-semibold tabular-nums', net >= 0 ? 'profit' : 'loss')}>

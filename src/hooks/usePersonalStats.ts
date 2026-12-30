@@ -1,3 +1,4 @@
+import { registerRoster } from '@/lib/playerChips';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Player, Session, SessionWithPlayers, SessionTransfer, Homegame } from '@/types/database';
@@ -234,6 +235,9 @@ export function usePersonalStats() {
         if (unsettledError) throw unsettledError;
         if (allSessionsError) throw allSessionsError;
         if (allPlayersError) throw allPlayersError;
+
+        // Chips for every homegame on My stats, not only the one that is open.
+        registerRoster(allPlayersInHomegame ?? []);
 
         // Calculate leaderboard position
         let leaderboardPosition: number | null = null;

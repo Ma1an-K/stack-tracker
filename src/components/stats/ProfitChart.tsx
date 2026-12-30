@@ -3,7 +3,6 @@ import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceL
 import { format, parseISO } from 'date-fns';
 import { SessionDataPoint } from '@/hooks/usePersonalStats';
 import { formatProfit } from '@/lib/settlement/format';
-import { usePrefersReducedMotion } from '@/hooks/useMediaQuery';
 
 interface ProfitChartProps {
   data: SessionDataPoint[];
@@ -23,7 +22,6 @@ export function ProfitChart({ data, currency = '$', height = 160 }: ProfitChartP
     return data.filter(d => d.sessionNumber % step === 0 || d.sessionNumber === data.length).map(d => d.sessionNumber);
   }, [data]);
 
-  const reduceMotion = usePrefersReducedMotion();
 
   // Text version of the chart for screen readers: span, where it ended, extremes.
   const summary = useMemo(() => {
@@ -85,7 +83,7 @@ export function ProfitChart({ data, currency = '$', height = 160 }: ProfitChartP
           strokeWidth={2}
           fill={`url(#${gradientId})`}
           dot={false}
-          isAnimationActive={!reduceMotion}
+          isAnimationActive={false}
           activeDot={{ r: 5, fill: colour, stroke: 'hsl(var(--background))', strokeWidth: 2 }}
         />
       </AreaChart>

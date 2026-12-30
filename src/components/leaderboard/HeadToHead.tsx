@@ -1,3 +1,4 @@
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { useMemo } from 'react';
 import { SessionWithPlayers, Player } from '@/types/database';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -160,10 +161,16 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
         ) : (
           <div className="space-y-4">
             {/* Names header */}
-            <div className="grid grid-cols-3 text-center text-sm">
-              <div className="font-semibold truncate">{myPlayer.name}</div>
-              <div className="text-muted-foreground">vs</div>
-              <div className="font-semibold truncate">{opponent.name}</div>
+            <div className="grid grid-cols-3 items-center text-center text-sm">
+              <div className="flex min-w-0 flex-col items-center gap-2 font-semibold">
+                <PlayerChip id={myPlayer.id} name={myPlayer.name} size={72} />
+                <span className="max-w-full truncate">{myPlayer.name}</span>
+              </div>
+              <div className="font-display text-xl text-muted-foreground">vs</div>
+              <div className="flex min-w-0 flex-col items-center gap-2 font-semibold">
+                <PlayerChip id={opponent.id} name={opponent.name} size={72} />
+                <span className="max-w-full truncate">{opponent.name}</span>
+              </div>
             </div>
 
             {/* Win record bar */}

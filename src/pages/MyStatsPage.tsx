@@ -1,5 +1,9 @@
 import { useMemo, useState } from 'react';
+import { EditableChip } from '@/components/players/ChipPicker';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { Link } from 'react-router-dom';
+import { useOpening } from '@/hooks/useOpening';
+import { CountUp } from '@/components/motion/CountUp';
 import { useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
 import { PageHeader } from '@/components/common/PageHeader';
 import { PageSkeleton } from '@/components/common/PageSkeleton';
@@ -47,6 +51,8 @@ export function MyStatsPage() {
   const { data, isFirstLoad, isRefreshing } = useStaleWhileLoading(profile?.id ? `mystats:${profile.id}` : null, fresh, stats.loading);
   const { homegameStats, recentSessions, overallStats, allSessionHistory } = data;
 
+  const [opening] = useOpening(!isFirstLoad);
+
   if (isFirstLoad) return <PageSkeleton rows={3} hero />;
 
   const hasClaimedPlayers = homegameStats.length > 0;
@@ -59,7 +65,7 @@ export function MyStatsPage() {
   const pendingPlayerName = pendingRequest ? players.find((p) => p.id === pendingRequest.player_id)?.name : undefined;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6" data-open={opening}>
       <PageHeader eyebrow={profile?.username ? `${profile.username}#${profile.discriminator}` : 'You'} title="My stats" action={<RefreshingDot show={isRefreshing} />} />
 
       {homegame && !isOwner && !hasClaimedPlayers && claimsReady && !tourOpen && tips.shouldShow('mystats-member') && (
@@ -99,7 +105,7 @@ export function MyStatsPage() {
                   </Badge>
                 </div>
                 <div className={`font-display text-[3.25rem] font-semibold leading-none tabular-nums ${overallStats.totalProfit >= 0 ? 'profit' : 'loss'}`}>
-                  {formatProfit(overallStats.totalProfit, cur)}
+                  <CountUp value={overallStats.totalProfit} from={opening ? 0 : undefined} duration={750} format={(v) => formatProfit(v, cur)} />
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
                   {overallStats.totalProfit >= 0 ? 'You\'re up. Nicely played.' : 'Keep grinding.'}
@@ -258,9 +264,12 @@ function HomegameStatsCard({ stats, userId }: { stats: HomegameStats; userId?: s
     <Card>
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <div>
-            <span className="font-semibold">{homegame.name}</span>
-            <p className="text-xs text-muted-foreground mt-0.5">Playing as {player.name}</p>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <EditableChip id={player.id} name={player.name} mine size={44} />
+            <div className="min-w-0">
+              <span className="font-semibold">{homegame.name}</span>
+              <p className="text-xs text-muted-foreground mt-0.5">Playing as {player.name}</p>
+            </div>
           </div>
           <div className="text-right">
             <p className={`font-display text-[1.6rem] leading-none font-semibold tabular-nums ${isPositive ? 'profit' : 'loss'}`}>
@@ -338,7 +347,8 @@ function HomegameStatsCard({ stats, userId }: { stats: HomegameStats; userId?: s
                       done ? 'border-border/40 bg-muted/30 opacity-60' : isOwing ? 'border-destructive/25 bg-destructive/[0.06]' : 'border-success/25 bg-success/[0.06]'
                     )}
                   >
-                    <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+                    <PlayerChip id={isOwing ? settlement.to.id : settlement.from.id} name={isOwing ? settlement.to.name : settlement.from.name} size={32} className={cn(done && 'grayscale')} />
+                    <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2">
                       <span className={`font-medium whitespace-nowrap ${done ? 'text-muted-foreground' : isOwing ? 'loss' : 'profit'}`}>
                         {isOwing ? 'Pay' : 'Receive from'}
                       </span>

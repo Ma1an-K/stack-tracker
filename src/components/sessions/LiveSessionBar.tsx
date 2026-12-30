@@ -11,7 +11,8 @@ export function LiveSessionBar() {
   const { homegame } = useAuthContext();
   const { pathname } = useLocation();
 
-  if (!liveSession || pathname === '/live-session') return null;
+  // Home and Sessions open on the live card itself, so the strip would say it twice.
+  if (!liveSession || ['/live-session', '/', '/sessions'].includes(pathname)) return null;
 
   return (
     <Link

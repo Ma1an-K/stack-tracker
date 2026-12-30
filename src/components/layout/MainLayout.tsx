@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 import { Header } from './Header';
 import { Navigation } from './Navigation';
@@ -8,7 +8,7 @@ import { InstallNudgeProvider } from '@/contexts/InstallNudgeContext';
 import { TourProvider } from '@/contexts/TourContext';
 import { LiveSessionBar } from '@/components/sessions/LiveSessionBar';
 import { OfflineBanner } from '@/components/common/OfflineBanner';
-import { motionLevel, noteSeen } from '@/lib/motion/familiarity';
+import { useAuthContext } from '@/contexts/AuthContext';
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -18,8 +18,12 @@ interface MainLayoutProps {
 // always opens at the top (the <main> element is the shared scroll container).
 const scrollMemory = new Map<string, number>();
 
+// These play their own opening (useOpening) once their data is in. Everything else fades in.
+const OWN_OPENING = new Set(['/', '/sessions', '/leaderboard', '/players', '/my-stats']);
+
 export function MainLayout({ children }: MainLayoutProps) {
   const { pathname } = useLocation();
+  const { homegame } = useAuthContext();
   const navType = useNavigationType();
   const mainRef = useRef<HTMLElement>(null);
   const lastPath = useRef(pathname);
@@ -50,12 +54,6 @@ export function MainLayout({ children }: MainLayoutProps) {
     el.focus({ preventScroll: true });
   }, [pathname]);
 
-  // Frequency of use: a section's entrance plays the first few visits, then the
-  // screen just appears. Tabs are switched all day; they shouldn't keep performing.
-  const section = `page:${pathname.split('/')[1] || 'home'}`;
-  const animateEnter = useMemo(() => motionLevel(section, { fullUntil: 3, briefUntil: 3 }) !== 'none', [section]);
-  useEffect(() => noteSeen(section), [pathname, section]);
-
   return (
     <LiveSessionProvider>
       <TourProvider>
@@ -76,7 +74,7 @@ export function MainLayout({ children }: MainLayoutProps) {
                 <div className="pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-4 md:px-8 md:pt-8 min-h-full">
                   <OfflineBanner />
                   <LiveSessionBar />
-                  <div key={pathname} className={`${animateEnter ? 'page-enter ' : ''}mx-auto w-full ${pathname === '/calculator' ? 'max-w-5xl' : 'max-w-3xl'}`}>
+                  <div key={pathname} className={`${homegame && OWN_OPENING.has(pathname) ? '' : 'page-enter '}mx-auto w-full ${pathname === '/calculator' ? 'max-w-5xl' : 'max-w-3xl'}`}>
                     {children}
                   </div>
                 </div>

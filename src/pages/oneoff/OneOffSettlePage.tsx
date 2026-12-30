@@ -10,6 +10,7 @@ import { settleOneOffGame } from '@/lib/oneOff/settle';
 import { formatCurrency } from '@/lib/settlement/format';
 import { describeRefusal, summaryOf, transfersOf } from '@/lib/settlement/settle';
 import type { OneOffAction } from '@/lib/oneOff/reducer';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -195,7 +196,7 @@ export function OneOffSettlePage() {
         ) : (
           transfers.map((t, i) => (
             <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 px-3 text-sm">
-              <ArrowRight className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+              <PlayerChip id={t.from_id} name={nameOf(t.from_id)} size={26} />
               <span>{`${nameOf(t.from_id)} pays ${nameOf(t.to_id)} ${formatCurrency(t.amount, currency)}`}</span>
             </div>
           ))

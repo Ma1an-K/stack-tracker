@@ -18,6 +18,10 @@ _Avoid_: User (when you mean membership of a homegame)
 A name on a **Homegame**'s roster whose results are tracked. A **Player** exists whether or not anyone has an account, and is linked to a **Member** only through a **Claim**.
 _Avoid_: Participant, user
 
+**Chip**:
+The coloured poker chip that stands for a **Player** wherever they appear. One is dealt by the order **Players** joined; the **Player**'s own **Member**, or an owner or admin, can pick another, and two **Players** may share one.
+_Avoid_: Avatar
+
 **Claim**:
 A **Member**'s request to be linked to a **Player** as "this is me", approved or rejected by the homegame's owner only, never an admin.
 
