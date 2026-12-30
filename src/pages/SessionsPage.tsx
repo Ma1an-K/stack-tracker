@@ -19,7 +19,7 @@ import { RefreshingDot } from '@/components/common/RefreshingDot';
 import { StartOrJoinCard } from '@/components/home/StartOrJoinCard';
 
 export function SessionsPage() {
-  const { homegame } = useAuthContext();
+  const { homegame, isOwner } = useAuthContext();
   const location = useLocation();
   const { players } = usePlayers(homegame?.id);
   const { sessions: liveSessions, loading, updateSession, deleteSession, markSettled } = useSessions(homegame?.id);
@@ -88,9 +88,10 @@ export function SessionsPage() {
               currency={homegame?.currency || '$'}
               homegameName={homegame?.name}
               defaultExpanded={expandLatest && (expandId ? session.id === expandId : i === 0)}
-              onEdit={() => setEditingSession(session)}
-              onDelete={() => deleteSession(session.id)}
-              onMarkSettled={(settled) => markSettled(session.id, settled)}
+              // Only owners and admins may change a logged session (RLS on `sessions`).
+              onEdit={isOwner ? () => setEditingSession(session) : undefined}
+              onDelete={isOwner ? () => deleteSession(session.id) : undefined}
+              onMarkSettled={isOwner ? (settled) => markSettled(session.id, settled) : undefined}
               actionsDisabled={isRefreshing}
             />
           ))}

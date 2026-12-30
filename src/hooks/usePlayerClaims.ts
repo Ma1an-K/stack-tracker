@@ -80,7 +80,7 @@ export function usePlayerClaims(homegameId: string | undefined) {
         .from('players')
         .update({ user_id: user.id })
         .eq('id', playerId)
-        .eq('user_id', null) // Only claim unclaimed players
+        .is('user_id', null) // Only claim unclaimed players
         .select();
 
       // Check if update succeeded AND actually affected a row

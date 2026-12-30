@@ -20,6 +20,11 @@ interface SessionPlayerInput {
   cash_out: number;
 }
 
+/** RLS doesn't raise when the caller may not change a row, it just matches none. */
+const assertChanged = (rows: unknown[] | null) => {
+  if (!rows?.length) throw new Error('Session not found, or only an owner can change it');
+};
+
 const toPlayerRows = (players: SessionPlayerInput[]) =>
   players.map(({ player_id, buy_in, cash_out }) => ({ player_id, buy_in, cash_out }));
 
@@ -170,12 +175,14 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
 
   const deleteSession = async (sessionId: string) => {
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('sessions')
         .delete()
-        .eq('id', sessionId);
+        .eq('id', sessionId)
+        .select('id');
 
       if (error) throw error;
+      assertChanged(data);
 
       setSessions(prev => prev.filter(s => s.id !== sessionId));
       toast({
@@ -197,12 +204,14 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
 
   const markSettled = async (sessionId: string, settled: boolean) => {
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('sessions')
         .update({ is_settled: settled })
-        .eq('id', sessionId);
+        .eq('id', sessionId)
+        .select('id');
 
       if (error) throw error;
+      assertChanged(data);
 
       setSessions(prev => 
         prev.map(s => s.id === sessionId ? { ...s, is_settled: settled } : s)
@@ -211,6 +220,11 @@ export function useSessions(homegameId: string | undefined, homegameName?: strin
     } catch (err) {
       console.error('Error updating session:', err);
       logError({ kind: 'save_failed', action: 'useSessions.markSettled', error: err, homegameId });
+      toast({
+        title: 'Error',
+        description: 'Failed to update session',
+        variant: 'destructive',
+      });
       return { error: err };
     }
   };
