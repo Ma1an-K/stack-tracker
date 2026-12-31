@@ -1,14 +1,13 @@
 import { EditableChip } from '@/components/players/ChipPicker';
 import { PlayerChip } from '@/components/players/PlayerChip';
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
+import { at } from '@/lib/gold/at';
 import { ActionError, Player } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { UserPlus, Trash2, Loader2, Users, UserCheck, Hand } from 'lucide-react';
+import { UserPlus, Trash2, Loader2, Hand } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
@@ -83,22 +82,18 @@ export function PlayerList({
 
   if (loading) {
     return (
-      <div className="space-y-2" aria-busy="true" aria-label="Loading players">
+      <div className="space-y-3 pt-5" aria-busy="true" aria-label="Loading players">
         {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-14 w-full rounded-xl" />
+          <Skeleton key={i} className="h-12 w-full rounded-full" />
         ))}
       </div>
     );
   }
 
   return (
-    <div className="space-y-5">
+    <div>
       {isOwner && (
-        <Card>
-          <CardHeader className="pb-3">
-            <span className="section-header">Add a player</span>
-          </CardHeader>
-          <CardContent>
+        <div className="row-in pt-5">
             <form onSubmit={handleAddPlayer} className="flex gap-2">
               <Input
                 placeholder="Player name"
@@ -114,71 +109,48 @@ export function PlayerList({
                 Add
               </Button>
             </form>
-          </CardContent>
-        </Card>
+        </div>
       )}
 
-      <Card>
-        <CardHeader className="pb-3">
-          <div className="flex items-center justify-between">
-            <span className="section-header">Roster</span>
-            <span className="text-sm text-muted-foreground tabular-nums">{players.filter(p => p.is_active).length} active · {players.length}</span>
-          </div>
-        </CardHeader>
-        <CardContent>
+      <section className="row-in pt-6" style={at(1)} aria-label="Players">
           {players.length === 0 ? (
-            <div className="text-center py-8">
-              <Users className="h-8 w-8 text-muted-foreground/50 mx-auto mb-3" aria-hidden="true" />
-              <p className="text-muted-foreground text-sm">
-                {isOwner ? 'No players yet. Add your first player above.' : 'No players yet.'}
-              </p>
-            </div>
+            <p className="text-muted-foreground">
+              {isOwner ? 'No players yet. Add your first player above.' : 'No players yet.'}
+            </p>
           ) : (
-            <div className="divide-y divide-border/50">
-              {players.map((player, i) => (
+            <div>
+              {players.map((player) => (
                 <div
                   key={player.id}
-                  style={{ '--d': `${Math.min(i, 9) * 50}ms` } as CSSProperties}
-                  className="flex min-h-[60px] items-center justify-between gap-3 py-2"
+                  className="flex min-h-[60px] flex-wrap items-center gap-x-1.5 py-2"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="flex min-w-0 flex-1 items-center gap-3.5">
                     {isOwner || isMyPlayer(player) ? (
                       <EditableChip
                         id={player.id}
                         name={player.name}
                         mine={isMyPlayer(player)}
-                        className={cn('open-roll', !player.is_active && 'opacity-45 grayscale')}
+                        size={40}
+                        className={cn(!player.is_active && 'opacity-45 grayscale')}
                         onSaved={onChipSaved}
                       />
                     ) : (
-                      <PlayerChip id={player.id} name={player.name} size={36} className={cn('open-roll', !player.is_active && 'opacity-45 grayscale')} />
+                      <PlayerChip id={player.id} name={player.name} size={40} className={cn(!player.is_active && 'opacity-45 grayscale')} />
                     )}
-                    <span className={cn('truncate font-medium', !player.is_active && 'text-muted-foreground line-through decoration-muted-foreground/40')}>
+                    <span className={cn('truncate text-base font-semibold', !player.is_active && 'text-muted-foreground line-through decoration-muted-foreground/40')}>
                       {player.name}
                       {!player.is_active && <span className="sr-only"> (inactive)</span>}
                     </span>
-                    {isMyPlayer(player) && (
-                      <Badge className="shrink-0">
-                        <UserCheck className="h-3 w-3 mr-1" />
-                        You
-                      </Badge>
-                    )}
-                    {player.user_id && !isMyPlayer(player) && (
-                      <Badge variant="outline" className="shrink-0 text-muted-foreground">
-                        <UserCheck className="h-3 w-3 mr-1" />
-                        Claimed
-                      </Badge>
-                    )}
+                    {isMyPlayer(player) && <span className="shrink-0 text-sm text-gold">You</span>}
+                    {player.user_id && !isMyPlayer(player) && <span className="shrink-0 text-sm text-muted-foreground">Claimed</span>}
                   </div>
                   
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {/* Claim button for unclaimed players */}
-                    {!player.user_id && onRequestClaim && (
-                      hasRequestedPlayer?.(player.id) ? (
-                        <Badge variant="outline" className="text-muted-foreground">
-                          Pending
-                        </Badge>
-                      ) : !canClaim ? null : (
+                  {/* Under the name on phones, so the name keeps its room. */}
+                  {!player.user_id && onRequestClaim && (canClaim || hasRequestedPlayer?.(player.id)) && (
+                    <div className="max-[479px]:order-last max-[479px]:w-full max-[479px]:pl-[3.375rem]">
+                      {hasRequestedPlayer?.(player.id) ? (
+                        <span className="text-sm text-muted-foreground">Pending</span>
+                      ) : (
                         <Button
                           variant="outline"
                           size="sm"
@@ -197,12 +169,14 @@ export function PlayerList({
                             </>
                           )}
                         </Button>
-                      )
-                    )}
-                    
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex shrink-0 items-center gap-1.5">
                     {isOwner && (
                       <div className="flex min-h-[44px] items-center gap-2 px-1">
-                        <Label htmlFor={`active-${player.id}`} className="hidden text-xs text-muted-foreground min-[400px]:block">
+                        <Label htmlFor={`active-${player.id}`} className="hidden text-sm font-normal text-muted-foreground min-[400px]:block">
                           Active
                         </Label>
                         <Switch
@@ -247,8 +221,7 @@ export function PlayerList({
               ))}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </section>
     </div>
   );
 }

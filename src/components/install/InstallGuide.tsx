@@ -33,8 +33,8 @@ const glyphClass = 'grid h-[34px] w-[34px] place-items-center rounded-[9px] bg-s
 
 function Step({ n, children, glyph }: { n: number; children: ReactNode; glyph: ReactNode }) {
   return (
-    <li className="grid grid-cols-[28px_1fr_auto] items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm">
-      <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-gold/15 text-xs font-bold text-gold">{n}</span>
+    <li className="grid grid-cols-[28px_1fr_auto] items-center gap-3 py-2 text-base">
+      <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-secondary text-sm font-semibold">{n}</span>
       <span>{children}</span>
       {glyph}
     </li>
@@ -42,7 +42,7 @@ function Step({ n, children, glyph }: { n: number; children: ReactNode; glyph: R
 }
 
 function Eyebrow({ children }: { children: ReactNode }) {
-  return <p className="text-xs font-semibold uppercase tracking-[0.14em] text-gold">{children}</p>;
+  return <p className="text-sm font-semibold text-gold">{children}</p>;
 }
 
 function Heading({ children }: { children: ReactNode }) {
@@ -51,7 +51,7 @@ function Heading({ children }: { children: ReactNode }) {
 
 export function InviteCallout({ code }: { code: string }) {
   return (
-    <p className="rounded-xl bg-secondary px-3 py-2.5 text-xs text-muted-foreground">
+    <p className="text-sm text-muted-foreground">
       <b className="text-foreground">Joining a game?</b> Keep your code handy: <b className="text-foreground">{code}</b>. The app asks for it once you open it.
     </p>
   );
@@ -84,7 +84,7 @@ function CopyLink() {
   };
 
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-border bg-card py-1 pl-3 pr-1 text-[0.8125rem]">
+    <div className="flex items-center gap-2 rounded-2xl bg-input py-1 pl-4 pr-1 text-sm">
       <code ref={codeRef} className="min-w-0 flex-1 select-all truncate text-muted-foreground">{url}</code>
       <Button variant="ghost" size="sm" className="h-11 min-w-[5.75rem] text-gold" onClick={(e) => copy(e.currentTarget)}>
         <IconSwap swapped={copied} from={<Copy />} to={<DrawnCheck draw={copied} />} />

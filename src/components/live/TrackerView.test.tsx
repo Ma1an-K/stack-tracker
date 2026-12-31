@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, Routes, Route } from 'react-router-dom';
+import { subscribeHops } from '@/lib/gold/stage';
 import { TrackerView } from './TrackerView';
 import type { LiveGameController } from './LiveGameController';
 
@@ -43,7 +44,7 @@ function renderTracker(controller: LiveGameController) {
   render(
     <MemoryRouter initialEntries={['/live']} future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Routes>
-        <Route path="/live" element={<TrackerView controller={controller} />} />
+        <Route path="/live" element={<TrackerView controller={controller} title="Live game" backTo="/" />} />
         <Route path="/finish-here" element={<p>Landed on end page</p>} />
       </Routes>
     </MemoryRouter>
@@ -51,6 +52,17 @@ function renderTracker(controller: LiveGameController) {
 }
 
 describe('TrackerView', () => {
+  it("makes the player's chip jump on a buy-in, and not when money comes off", () => {
+    const jumped: string[] = [];
+    const stop = subscribeHops((id) => jumped.push(id));
+    renderTracker(fakeController());
+    fireEvent.click(screen.getByRole('button', { name: 'Add 20 to Sam' }));
+    expect(jumped).toEqual(['p-sam']);
+    fireEvent.click(screen.getByRole('button', { name: /remove 20 from sam/i }));
+    expect(jumped).toEqual(['p-sam']);
+    stop();
+  });
+
   it('tapping the +20 chip adds 20 through the controller', () => {
     const controller = fakeController();
     renderTracker(controller);

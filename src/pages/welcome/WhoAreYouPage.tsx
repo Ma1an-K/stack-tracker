@@ -6,6 +6,7 @@ import { usePlayers } from '@/hooks/usePlayers';
 import { usePlayerClaims } from '@/hooks/usePlayerClaims';
 import { useInstallNudge } from '@/contexts/InstallNudgeContext';
 import { AuthScreen } from '@/components/auth/AuthScreen';
+import { PlayerChip } from '@/components/players/PlayerChip';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -60,11 +61,11 @@ export function WhoAreYouPage() {
           <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" aria-label="Loading players" />
         </div>
       ) : unclaimed.length === 0 ? (
-        <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        <p className="text-muted-foreground">
           Nobody here is waiting to be claimed yet.
         </p>
       ) : (
-        <ul className="grid gap-2" aria-label="Players">
+        <ul className="-mx-2.5 grid gap-1" aria-label="Players">
           {unclaimed.map((p) => {
             const selected = picked === p.id;
             return (
@@ -74,16 +75,14 @@ export function WhoAreYouPage() {
                   aria-pressed={selected}
                   onClick={() => setPicked(p.id)}
                   className={cn(
-                    'pressable flex min-h-12 w-full items-center gap-2.5 rounded-xl border bg-card py-1 pl-2.5 pr-3 text-left',
-                    'hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                    selected ? 'border-gold/60' : 'border-border'
+                    'pressable flex min-h-12 w-full items-center gap-3 rounded-2xl py-1.5 pl-2.5 pr-3 text-left',
+                    'focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    selected ? 'gold-fill' : 'hover:bg-card'
                   )}
                 >
-                  <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold/15 text-sm font-semibold text-gold">
-                    {p.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate py-2 text-base text-foreground">{p.name}</span>
-                  <Check aria-hidden="true" className={cn('h-4 w-4 text-gold', selected ? 'opacity-100' : 'opacity-0')} />
+                  <PlayerChip id={p.id} name={p.name} size={36} />
+                  <span className="min-w-0 flex-1 truncate py-2 text-base font-semibold">{p.name}</span>
+                  <Check aria-hidden="true" className={cn('h-5 w-5', selected ? 'opacity-100' : 'opacity-0')} />
                 </button>
               </li>
             );

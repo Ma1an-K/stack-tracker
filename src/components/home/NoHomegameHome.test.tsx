@@ -118,7 +118,7 @@ describe('NoHomegameHome', () => {
     };
     renderAt(<NoHomegameHome />);
     expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute('href', '/one-off/live');
-    expect(screen.getByRole('button', { name: /start live game/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /start live game/i })).not.toBeInTheDocument();
   });
 });
 

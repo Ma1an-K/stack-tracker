@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, User } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useIsMobile } from '@/hooks/use-mobile';
 
@@ -49,13 +49,10 @@ export function PlayerInput({
   return (
     <div className={cn(
       "surface",
-      isMobile ? "p-3 space-y-2" : "p-4 space-y-3"
+      isMobile ? "p-4 space-y-3" : "p-4 space-y-3"
     )}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-1">
-          <div className="w-7 h-7 shrink-0 rounded-full bg-primary/20 flex items-center justify-center">
-            <User className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
-          </div>
           <Input
             value={player.name}
             onChange={(e) => onUpdate({ ...player, name: e.target.value })}
@@ -79,7 +76,7 @@ export function PlayerInput({
       </div>
       
       <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Hole Cards</Label>
+        <Label className="text-sm font-normal text-muted-foreground">Hole cards</Label>
         <div className="flex flex-wrap gap-1">
           {player.holeCards.map((card, i) => (
             <CardDisplay
@@ -105,7 +102,7 @@ export function PlayerInput({
         isMobile ? "flex-row" : "gap-4"
       )}>
         <div className="flex-1">
-          <Label htmlFor={`stack-${player.id}`} className="text-xs text-muted-foreground">Stack / Bet</Label>
+          <Label htmlFor={`stack-${player.id}`} className="text-sm font-normal text-muted-foreground">Stack or bet</Label>
           <Input
             id={`stack-${player.id}`}
             type="number"
@@ -117,7 +114,7 @@ export function PlayerInput({
           />
         </div>
         <div className="flex items-center gap-2 pt-4">
-          <Label htmlFor={`allin-${player.id}`} className="text-xs">All-in</Label>
+          <Label htmlFor={`allin-${player.id}`} className="text-sm font-normal text-muted-foreground">All in</Label>
           <Switch
             id={`allin-${player.id}`}
             checked={player.isAllIn}
@@ -171,14 +168,14 @@ export function PlayersList({ players, usedCards, onUpdate, maxPerCard = 1 }: Pl
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-sm">Players</h2>
+        <h2 className="section-header">Players</h2>
         <Button 
-          variant="outline" 
+          variant="secondary" 
           size="sm" 
           onClick={addPlayer}
         >
-          <Plus className="w-4 h-4 mr-1" />
-          Add Player
+          <Plus />
+          Add player
         </Button>
       </div>
       

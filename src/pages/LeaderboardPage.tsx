@@ -3,9 +3,9 @@ import { usePlayers } from '@/hooks/usePlayers';
 import { useSessions } from '@/hooks/useSessions';
 import { useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
 import { Leaderboard } from '@/components/leaderboard/Leaderboard';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
 import { RefreshingDot } from '@/components/common/RefreshingDot';
-import { StartOrJoinCard } from '@/components/home/StartOrJoinCard';
+import { StartOrJoinPage } from '@/components/home/StartOrJoinCard';
 
 export function LeaderboardPage() {
   const { homegame } = useAuthContext();
@@ -22,8 +22,8 @@ export function LeaderboardPage() {
   const isRefreshing = p.isRefreshing || s.isRefreshing;
 
   // Deep links reach these tabs before a homegame exists; offer one instead.
-  if (!homegame) return <StartOrJoinCard />;
-  if (isFirstLoad) return <PageSkeleton rows={6} />;
+  if (!homegame) return <StartOrJoinPage />;
+  if (isFirstLoad) return <GoldSkeleton title="Standings" height="h-72" />;
 
   return (
     <Leaderboard

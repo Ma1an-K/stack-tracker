@@ -87,14 +87,14 @@ export function HomegameDialog({ open, onOpenChange, defaultTab = 'create', init
 
         <Tabs defaultValue={defaultTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="create">Create New</TabsTrigger>
-            <TabsTrigger value="join">Join Existing</TabsTrigger>
+            <TabsTrigger value="create">Create</TabsTrigger>
+            <TabsTrigger value="join">Join</TabsTrigger>
           </TabsList>
 
           <TabsContent value="create" asChild>
             <form className="space-y-4 mt-4" onSubmit={(e) => { e.preventDefault(); handleCreateHomegame(); }}>
             <div className="space-y-2">
-              <Label htmlFor="homegame-name">Homegame Name</Label>
+              <Label htmlFor="homegame-name">Homegame name</Label>
               <Input
                 id="homegame-name"
                 placeholder="e.g., Friday Night Poker"
@@ -106,7 +106,7 @@ export function HomegameDialog({ open, onOpenChange, defaultTab = 'create', init
             </div>
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Create Homegame
+              Create homegame
             </Button>
             </form>
           </TabsContent>
@@ -114,7 +114,7 @@ export function HomegameDialog({ open, onOpenChange, defaultTab = 'create', init
           <TabsContent value="join" asChild>
             <form className="space-y-4 mt-4" onSubmit={(e) => { e.preventDefault(); handleJoinHomegame(); }}>
             <div className="space-y-2">
-              <Label htmlFor="invite-code">Invite Code</Label>
+              <Label htmlFor="invite-code">Invite code</Label>
               <Input
                 id="invite-code"
                 placeholder="e.g., ABCD1234"
@@ -123,7 +123,7 @@ export function HomegameDialog({ open, onOpenChange, defaultTab = 'create', init
                 autoFocus={defaultTab === 'join'}
                 autoCapitalize="characters"
                 autoComplete="off"
-                className="font-mono tracking-[0.2em] text-center text-lg"
+                className="h-14 text-center text-xl font-semibold tracking-[0.12em]"
               />
               {initialInviteCode && inviteCode === initialInviteCode && (
                 <p className="text-sm text-muted-foreground">Filled in from your invite link.</p>
@@ -131,7 +131,7 @@ export function HomegameDialog({ open, onOpenChange, defaultTab = 'create', init
             </div>
             <Button type="submit" disabled={loading} size="lg" className="w-full">
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Join Homegame
+              Join homegame
             </Button>
             </form>
           </TabsContent>

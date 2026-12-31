@@ -7,24 +7,26 @@ import { markWelcomeSeen } from '@/lib/onboarding/welcomeTarget';
 import { cn } from '@/lib/utils';
 
 const cardClass =
-  'pressable grid w-full grid-cols-[40px_1fr] items-center gap-x-3.5 gap-y-1 rounded-xl border bg-card p-4 text-left ' +
-  'hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+  'pressable grid w-full grid-cols-[40px_1fr] items-center gap-x-3.5 gap-y-1 rounded-[1.25rem] p-4 text-left ' +
+  ' focus:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 
-function CardBody({ icon: Icon, title, hint }: { icon: ComponentType<{ className?: string }>; title: string; hint: string }) {
+const plain = 'bg-card hover:bg-secondary';
+
+function CardBody({ icon: Icon, title, hint, featured }: { icon: ComponentType<{ className?: string }>; title: string; hint: string; featured?: boolean }) {
   return (
     <>
-      <span aria-hidden="true" className="row-span-2 flex h-10 w-10 items-center justify-center rounded-xl bg-gold/15 text-gold">
-        <Icon className="h-5 w-5" />
+      <span aria-hidden="true" className={cn('row-span-2 flex h-10 w-10 items-center justify-center', !featured && 'text-gold')}>
+        <Icon className="h-6 w-6" />
       </span>
-      <span className="text-base font-semibold text-foreground">{title}</span>
-      <span className="text-[0.8125rem] text-muted-foreground">{hint}</span>
+      <span className="text-base font-semibold">{title}</span>
+      <span className={cn('text-sm', !featured && 'text-muted-foreground')}>{hint}</span>
     </>
   );
 }
 
 function ChoiceLink({ to, featured, children }: { to: string; featured?: boolean; children: ReactNode }) {
   return (
-    <Link to={to} onClick={markWelcomeSeen} className={cn(cardClass, featured ? 'border-gold/45' : 'border-border')}>
+    <Link to={to} onClick={markWelcomeSeen} className={cn(cardClass, featured ? 'gold-fill' : plain)}>
       {children}
     </Link>
   );
@@ -48,12 +50,12 @@ export function WelcomeChoicePage() {
     <AuthScreen eyebrow={name ? `Welcome, ${name}` : 'Welcome'} headline="What brings you here?">
       <nav aria-label="Ways to start" className="grid gap-3">
         <ChoiceLink to="/welcome/host" featured>
-          <CardBody icon={Spade} title="I run a regular game" hint="Track your crew, standings and who owes what" />
+          <CardBody featured icon={Spade} title="I run a regular game" hint="Track your crew, standings and who owes what" />
         </ChoiceLink>
         <ChoiceLink to="/welcome/join">
           <CardBody icon={Link2} title="I've got an invite" hint="Join your friends' homegame with a code" />
         </ChoiceLink>
-        <button type="button" onClick={settleTonight} className={cn(cardClass, 'border-border')}>
+        <button type="button" onClick={settleTonight} className={cn(cardClass, plain)}>
           <CardBody icon={Zap} title="Just settle tonight" hint="Work out who pays whom. No setup." />
         </button>
       </nav>

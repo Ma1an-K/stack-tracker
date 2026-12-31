@@ -2,11 +2,12 @@ import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { SessionWithPlayers, Player } from '@/types/database';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowDown, ArrowUp, Trophy } from 'lucide-react';
-import { PageHeader } from '@/components/common/PageHeader';
 import { EmptyState } from '@/components/common/EmptyState';
+import { GoldLedge } from '@/components/gold/GoldLedge';
 import { cn } from '@/lib/utils';
 import { TimeFrame, filterSessionsByTimeFrame, calculateLeaderboard } from '@/lib/leaderboard';
-import { formatCurrency, formatProfit } from '@/lib/settlement/format';
+import { formatHeadline } from '@/lib/gold/money';
+import { formatProfit } from '@/lib/settlement/format';
 import { computeHomegameBadges } from '@/lib/badges';
 import { ordinal, rankShift } from '@/lib/recap/recap';
 import { useFlip } from '@/hooks/useFlip';
@@ -16,6 +17,13 @@ import { PlayerChip } from '@/components/players/PlayerChip';
 import { HeadToHead } from './HeadToHead';
 import { Podium } from './Podium';
 import { useAuthContext } from '@/contexts/AuthContext';
+
+const FRAMES: { value: TimeFrame; label: string }[] = [
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+  { value: 'all', label: 'All time' },
+];
 
 interface LeaderboardProps {
   sessions: SessionWithPlayers[];
@@ -75,7 +83,7 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
   // Three on the podium needs a fourth to stand on something; two just get the list.
   const podium = leaderboard.length >= 3 ? leaderboard.slice(0, 3) : [];
   const rest = leaderboard.slice(podium.length);
-  // The podium builds itself once, when the page opens. Changing time frame slides instead.
+  // The page opens once. Changing time frame moves the steps and the chips instead.
   const [opening, endOpening] = useOpening(leaderboard.length > 0, 1800);
 
   const myIndex = leaderboard.findIndex(s => s.player.id === myPlayer?.id);
@@ -85,35 +93,52 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
   const story = !me
     ? null
     : ahead
-      ? `You're ${ordinal(myIndex + 1)}, ${formatCurrency(ahead.netProfit - me.netProfit, currency)} behind ${ahead.player.name}`
+      ? `You're ${ordinal(myIndex + 1)}, ${formatHeadline(ahead.netProfit - me.netProfit, currency)} behind ${ahead.player.name}`
       : behind
-        ? `You're in front, ${formatCurrency(me.netProfit - behind.netProfit, currency)} clear of ${behind.player.name}`
+        ? `You're in front, ${formatHeadline(me.netProfit - behind.netProfit, currency)} clear of ${behind.player.name}`
         : null;
 
   return (
-    <div className="space-y-5">
-      <PageHeader title="Standings" subtitle={story ?? undefined} action={titleAside} />
-
-      <Tabs value={timeFrame} onValueChange={(v) => { endOpening(); setTimeFrame(v as TimeFrame); }}>
-        <TabsList className="grid h-[3.25rem] w-full grid-cols-4" aria-label="Time frame">
-          <TabsTrigger value="week">Week</TabsTrigger>
-          <TabsTrigger value="month">Month</TabsTrigger>
-          <TabsTrigger value="year">Year</TabsTrigger>
-          <TabsTrigger value="all">All time</TabsTrigger>
-        </TabsList>
-      </Tabs>
+    <div className="px-1.5 md:px-0" data-open={opening}>
+      <header className="on-gold">
+        <div className="gold-in flex items-end justify-between gap-3">
+          <h1 className="page-title">Standings</h1>
+          {titleAside}
+        </div>
+        <p className="gold-in mt-1 min-h-[1.5rem]" style={{ '--i': 1 } as CSSProperties}>{story}</p>
+        <Tabs value={timeFrame} onValueChange={(v) => { endOpening(); setTimeFrame(v as TimeFrame); }}>
+          <TabsList className="gold-in relative -mx-2 mt-3 grid h-11 grid-cols-4 border-0 bg-transparent p-0" style={{ '--i': 2 } as CSSProperties} aria-label="Time frame">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-0 left-0 w-1/4 rounded-full bg-[hsl(var(--ink))] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.3,1.35,0.5,1)]"
+              style={{ transform: `translateX(${FRAMES.findIndex((f) => f.value === timeFrame) * 100}%)` }}
+            />
+            {FRAMES.map(({ value, label }) => (
+              <TabsTrigger
+                key={value}
+                value={value}
+                className="relative rounded-full px-1 font-semibold text-foreground data-[state=active]:bg-transparent data-[state=active]:text-[hsl(var(--on-ink))] data-[state=active]:shadow-none"
+              >
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+      </header>
+      {podium.length === 0 && <GoldLedge scene="standings-list" className="h-7" />}
 
       {leaderboard.length === 0 ? (
         <EmptyState
-          icon={Trophy}
+          className="mt-6"
           title="No results here yet"
           description={timeFrame === 'all' ? 'Standings appear once the first session is logged.' : 'No sessions in this period. Try a longer time frame.'}
         />
       ) : (
-        <div ref={board} data-open={opening}>
+        <div ref={board}>
           {podium.length > 0 && (
             <Podium
               top={podium}
+              frame={timeFrame}
               currency={currency}
               myPlayerId={myPlayer?.id}
               onOpen={(s) => setH2hOpponent(s.player)}
@@ -124,7 +149,7 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
           {rest.length > 0 && (
             <ol
               start={podium.length + 1}
-              className={cn('surface divide-y divide-border/50', podium.length > 0 && 'rounded-t-none')}
+              className="pt-1"
               aria-label="Leaderboard. Choose a player for head-to-head."
             >
               {rest.map((stat, i) => {
@@ -134,8 +159,8 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
                   <li
                     key={stat.player.id}
                     data-flip={stat.player.id}
-                    style={{ '--d': `${Math.min(i, 7) * 45}ms` } as CSSProperties}
-                    className={cn('standings-row relative flex min-h-[64px] items-center gap-3 px-3.5 py-2', isMe && 'bg-gold/[0.07]')}
+                    style={{ '--i': Math.min(i, 7) } as CSSProperties}
+                    className={cn('row-in relative -mx-2 flex min-h-[64px] items-center gap-3 rounded-xl px-2 py-1.5', isMe && 'bg-secondary')}
                   >
                     {/* The whole row is one button; the badge chips sit above it so
                         they stay separately tappable (no nested interactive elements). */}
@@ -143,22 +168,22 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
                       type="button"
                       onClick={() => setH2hOpponent(stat.player)}
                       aria-label={`${stat.player.name}, rank ${rank}, ${formatProfit(stat.netProfit, currency)}. Open head-to-head`}
-                      className="absolute inset-0 transition-colors hover:bg-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                      className="absolute inset-0 rounded-xl transition-colors hover:bg-accent/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     />
-                    <span aria-hidden="true" className="pointer-events-none w-5 shrink-0 text-center text-sm font-medium tabular-nums text-muted-foreground">{rank}</span>
-                    <PlayerChip id={stat.player.id} name={stat.player.name} size={38} className="pointer-events-none relative" />
+                    <span aria-hidden="true" className="pointer-events-none w-4 shrink-0 font-medium tabular-nums text-muted-foreground">{rank}</span>
+                    <PlayerChip id={stat.player.id} name={stat.player.name} size={40} className="pointer-events-none relative" />
                     <span className="pointer-events-none relative min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <span aria-hidden="true" className="truncate font-medium">{isMe ? 'You' : stat.player.name}</span>
+                        <span aria-hidden="true" className="truncate font-semibold">{isMe ? 'You' : stat.player.name}</span>
                         {shiftFor(stat.player.id)}
                       </span>
-                      <span aria-hidden="true" className="block whitespace-nowrap text-xs text-muted-foreground tabular-nums">
+                      <span aria-hidden="true" className="block whitespace-nowrap text-sm text-muted-foreground tabular-nums">
                         {stat.sessionsPlayed} session{stat.sessionsPlayed !== 1 ? 's' : ''}
                         <span className="hidden sm:inline">, averaging {formatProfit(stat.avgProfit, currency)}</span>
                       </span>
                     </span>
                     <span className="relative z-[1] flex shrink-0 items-center">{badgesFor(stat.player.id, 2)}</span>
-                    <span aria-hidden="true" className={cn('pointer-events-none relative w-[5.25rem] shrink-0 text-right text-[0.9375rem] font-semibold tabular-nums', stat.netProfit >= 0 ? 'profit' : 'loss')}>
+                    <span aria-hidden="true" className={cn('pointer-events-none relative min-w-[5.25rem] shrink-0 text-right font-semibold tabular-nums', stat.netProfit >= 0 ? 'profit' : 'loss')}>
                       {formatProfit(stat.netProfit, currency)}
                     </span>
                   </li>
@@ -166,8 +191,8 @@ export function Leaderboard({ sessions, players, currency, titleAside }: Leaderb
               })}
             </ol>
           )}
-          <p className="px-1 pt-4 text-center text-[0.8125rem] text-muted-foreground tabular-nums">
-            {leaderboard.length} players have put in {formatCurrency(leaderboard.reduce((sum, s) => sum + s.totalBuyIn, 0), currency)} over {filteredSessions.length} session{filteredSessions.length !== 1 ? 's' : ''}
+          <p className="pt-5 text-sm text-muted-foreground tabular-nums">
+            {leaderboard.length} players have put in {formatHeadline(leaderboard.reduce((sum, s) => sum + s.totalBuyIn, 0), currency)} over {filteredSessions.length} session{filteredSessions.length !== 1 ? 's' : ''}
           </p>
         </div>
       )}

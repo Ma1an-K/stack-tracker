@@ -79,7 +79,7 @@ export function FeatureTour({ open, role, onClose, returnFocusRef }: FeatureTour
           <div className="flex items-center justify-between px-5">
             <span
               aria-live="polite"
-              className="text-[11px] font-semibold uppercase tracking-[0.14em] text-gold tabular-nums"
+              className="text-[0.8125rem] font-semibold text-gold tabular-nums"
             >
               {index + 1} of {cards.length}
             </span>
@@ -131,7 +131,7 @@ export function FeatureTour({ open, role, onClose, returnFocusRef }: FeatureTour
           <div className="px-5">
             <Button
               onClick={goNext}
-              className="min-h-[50px] w-full rounded-[14px] bg-gradient-to-b from-gold-bright to-gold text-[15px] font-semibold text-gold-foreground"
+              className="min-h-[50px] w-full text-base"
             >
               {last ? 'Let’s play' : 'Next'}
             </Button>

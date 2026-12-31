@@ -32,7 +32,7 @@ export function EditableChip({ id, name, mine = false, size = 36, className, onS
       >
         <PlayerChip id={id} name={name} size={size} className={cn('block', className)} />
         {mine && (
-          <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-gold text-background ring-2 ring-card">
+          <span aria-hidden="true" className="absolute -bottom-0.5 -right-0.5 grid h-4 w-4 place-items-center rounded-full bg-gold text-background ring-2 ring-background">
             <Pencil className="h-2.5 w-2.5" strokeWidth={2.75} />
           </span>
         )}

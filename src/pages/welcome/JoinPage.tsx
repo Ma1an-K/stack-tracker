@@ -80,7 +80,7 @@ export function JoinPage() {
             maxLength={8}
             aria-invalid={!!error}
             aria-describedby={error ? 'join-code-error' : undefined}
-            className="h-12 text-center font-mono text-lg tracking-[0.2em]"
+            className="h-14 text-center text-xl font-semibold tracking-[0.12em]"
           />
           {error ? (
             <p id="join-code-error" role="alert" className="text-sm text-destructive">{error}</p>

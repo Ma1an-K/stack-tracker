@@ -42,16 +42,16 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
   };
 
   return (
-    <section className="surface space-y-2 p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-2 px-1 pb-1">
+    <section>
+      <div className="flex items-center justify-between gap-2">
         <h2 className="section-header">Payments</h2>
-        <Button variant="outline" size="sm" className="border-dashed" disabled={disabled} onClick={openDialog}>
+        <Button variant="secondary" size="sm" disabled={disabled} onClick={openDialog}>
           <Plus />
           Record payment
         </Button>
       </div>
       {game.payments.length === 0 ? (
-        <p className="px-1 pb-1 text-xs text-muted-foreground">
+        <p className="pt-1.5 text-sm text-muted-foreground">
           Cash that already changed hands gets subtracted from who pays whom.
         </p>
       ) : (
@@ -61,14 +61,14 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
             actionLabel="Remove"
             disabled={disabled}
             onAction={() => run({ type: 'removePayment', index: i })}
-            className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm"
+            className="flex min-h-[52px] items-center gap-2 bg-background"
           >
             <PlayerChip id={p.from_id} name={nameOf(p.from_id)} size={26} />
             <span className="font-medium">{nameOf(p.from_id)}</span>
-            <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+            <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
             <PlayerChip id={p.to_id} name={nameOf(p.to_id)} size={26} />
             <span className="font-medium">{nameOf(p.to_id)}</span>
-            <span className="ml-auto font-semibold tabular-nums text-gold">{formatCurrency(p.amount, game.currency)}</span>
+            <span className="ml-auto font-semibold tabular-nums">{formatCurrency(p.amount, game.currency)}</span>
             <Button
               variant="ghost"
               size="icon"
@@ -90,7 +90,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
           </DialogHeader>
           <div className="space-y-4">
             <div className="space-y-2">
-              <p className="text-[0.8125rem] font-medium text-secondary-foreground">From</p>
+              <p className="text-sm text-muted-foreground">From</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Who paid">
                 {game.players.map(p => (
                   <NameChip key={p.id} playerId={p.id} on={from === p.id} onClick={() => { setFrom(p.id); if (to === p.id) setTo(''); }}>
@@ -100,7 +100,7 @@ export function SettlePayments({ game, run, disabled = false }: SettlePaymentsPr
               </div>
             </div>
             <div className="space-y-2">
-              <p className="text-[0.8125rem] font-medium text-secondary-foreground">To</p>
+              <p className="text-sm text-muted-foreground">To</p>
               <div className="flex flex-wrap gap-2" role="group" aria-label="Who received it">
                 {game.players.filter(p => p.id !== from).map(p => (
                   <NameChip key={p.id} playerId={p.id} on={to === p.id} onClick={() => setTo(p.id)}>

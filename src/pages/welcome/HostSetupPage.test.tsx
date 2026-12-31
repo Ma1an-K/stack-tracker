@@ -125,7 +125,7 @@ describe('HostSetupPage', () => {
     addName('Dan');
     expect(screen.getByLabelText('Player 2')).toHaveValue('Dan');
     expect(continueButton()).toBeEnabled();
-    expect(screen.getByText('2 players · ready for a first game')).toBeInTheDocument();
+    expect(screen.getByText('2 players, ready for a first game')).toBeInTheDocument();
 
     // ['Sam', '']
     fireEvent.change(screen.getByLabelText('Player 2'), { target: { value: '' } });

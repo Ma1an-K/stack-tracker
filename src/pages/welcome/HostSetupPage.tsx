@@ -78,7 +78,7 @@ function ProgressBar({ step }: { step: Step }) {
       className="flex gap-1.5"
     >
       {Array.from({ length: STEPS }, (_, i) => (
-        <span key={i} className={cn('h-[3px] flex-1 rounded-full', i < step ? 'bg-gold' : 'bg-secondary')} />
+        <span key={i} className={cn('h-[3px] flex-1 rounded-full', i < step ? 'bg-[hsl(var(--ink))]' : 'bg-[hsl(var(--ink)/0.18)]')} />
       ))}
     </div>
   );
@@ -291,21 +291,21 @@ export function HostSetupPage() {
       {step === 2 && (
         <div className="flex flex-1 flex-col">
           <p className="mb-6 text-sm text-muted-foreground">Add the regulars. They can link their own accounts later.</p>
-          <ul className="grid gap-2">
+          <ul className="grid grid-cols-1 gap-2">
             {saved.map((p) => (
-              <li key={p.id} className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-card py-1 pl-2.5 pr-3">
-                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold/15 text-sm font-semibold text-gold">
+              <li key={p.id} className="flex min-h-12 items-center gap-3 rounded-2xl bg-card py-1 pl-2.5 pr-3">
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold">
                   {p.name.charAt(0).toUpperCase()}
                 </span>
                 <span className="min-w-0 flex-1 truncate py-2 text-base text-foreground">{p.name}</span>
                 {p.user_id && p.user_id === user?.id && (
-                  <span className="rounded-md border border-gold/40 px-1.5 text-[0.6875rem] text-gold">You</span>
+                  <span className="text-sm text-gold">You</span>
                 )}
               </li>
             ))}
             {crew.map((row, i) => (
-              <li key={row.key} className="flex min-h-12 items-center gap-2.5 rounded-xl border border-border bg-card py-1 pl-2.5 pr-1">
-                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gold/15 text-sm font-semibold text-gold">
+              <li key={row.key} className="flex min-h-12 items-center gap-3 rounded-2xl bg-card py-1 pl-2.5 pr-1">
+                <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold">
                   {row.name.trim().charAt(0).toUpperCase() || '?'}
                 </span>
                 <input
@@ -317,7 +317,7 @@ export function HostSetupPage() {
                   className="min-w-0 flex-1 bg-transparent py-2 text-base text-foreground outline-none"
                 />
                 {row.you && (
-                  <span className="rounded-md border border-gold/40 px-1.5 text-[0.6875rem] text-gold">You</span>
+                  <span className="text-sm text-gold">You</span>
                 )}
                 <button
                   type="button"
@@ -330,7 +330,7 @@ export function HostSetupPage() {
               </li>
             ))}
             <li>
-              <form onSubmit={addDraft} className="flex min-h-12 items-center gap-2.5 rounded-xl border border-dashed border-border bg-card/60 py-1 pl-2.5 pr-1">
+              <form onSubmit={addDraft} className="flex min-h-12 items-center gap-3 rounded-2xl bg-input py-1 pl-2.5 pr-1 focus-within:ring-2 focus-within:ring-ring">
                 <span aria-hidden="true" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground">
                   <Plus className="h-4 w-4" />
                 </span>
@@ -357,7 +357,7 @@ export function HostSetupPage() {
           </ul>
           {saved.length > 0 && <p className="mt-3 text-sm text-muted-foreground">Edit names later in Players</p>}
           <p aria-live="polite" className={cn('mt-3 text-sm', problem ? 'text-muted-foreground' : 'text-gold')}>
-            {problem ?? `${names.length} players · ready for a first game`}
+            {problem ?? `${names.length} players, ready for a first game`}
           </p>
           <div className="mt-auto pt-8">
             <Button size="lg" className="w-full" onClick={saveCrew} disabled={!!problem || savingCrew}>
@@ -371,10 +371,10 @@ export function HostSetupPage() {
       {step === 3 && (
         <div className="flex flex-1 flex-col">
           <p className="mb-6 text-sm text-muted-foreground">Friends who join can see standings and claim their name.</p>
-          <div className="rounded-2xl border border-border bg-card p-5">
+          <div>
             <p className="text-sm text-muted-foreground">Invite code</p>
             {inviteCode ? (
-              <code className="mt-1 block font-display text-[2rem] font-semibold leading-tight tracking-[0.18em] text-gold">{inviteCode}</code>
+              <p className="invite-code mt-2 block text-gold"><code>{inviteCode}</code></p>
             ) : codeFailed ? (
               <div role="alert" className="mt-1 flex min-h-11 items-center justify-between gap-3">
                 <p className="text-sm text-destructive">Couldn't make your invite code.</p>
@@ -386,11 +386,11 @@ export function HostSetupPage() {
               <Loader2 className="my-3 h-6 w-6 animate-spin text-muted-foreground" aria-label="Making your invite code" />
             )}
             <div className="mt-4 grid grid-cols-2 gap-2">
-              <Button variant="secondary" onClick={(e) => copyLink(e.currentTarget)} disabled={!inviteCode}>
+              <Button variant="secondary" className="h-12" onClick={(e) => copyLink(e.currentTarget)} disabled={!inviteCode}>
                 <IconSwap swapped={copied} from={<Copy />} to={<DrawnCheck draw={copied} />} />
                 Copy link
               </Button>
-              <Button variant="secondary" onClick={shareLink} disabled={!inviteCode}>
+              <Button variant="secondary" className="h-12" onClick={shareLink} disabled={!inviteCode}>
                 <Share2 />
                 Share…
               </Button>
@@ -419,15 +419,15 @@ export function HostSetupPage() {
               className="pressable gold-fill rounded-2xl p-[18px] text-left text-primary-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="block text-[1.0625rem] font-semibold">Play live</span>
-              <span className="text-[0.8125rem] opacity-80">Track buy-ins and rebuys as you go</span>
+              <span className="text-sm opacity-80">Track buy-ins and rebuys as you go</span>
             </button>
             <button
               type="button"
               onClick={() => finish('/new-session?seat=all')}
-              className="pressable rounded-2xl border border-border bg-card p-[18px] text-left hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="pressable rounded-2xl bg-card p-[18px] text-left hover:bg-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="block text-[1.0625rem] font-semibold text-foreground">Enter final totals</span>
-              <span className="text-[0.8125rem] text-muted-foreground">The game's done, just add the numbers</span>
+              <span className="text-sm text-muted-foreground">The game's done, just add the numbers</span>
             </button>
           </div>
           <div className="mt-auto pt-8">

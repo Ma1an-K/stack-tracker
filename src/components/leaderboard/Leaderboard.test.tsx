@@ -22,7 +22,7 @@ afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 it('puts the top three on the podium, the rest in the list, and says how far off you are', () => {
   render(<Leaderboard sessions={[session]} players={players} currency="$" />);
-  expect(screen.getByText("You're 2nd, $60.00 behind Ann")).toBeInTheDocument();
+  expect(screen.getByText("You're 2nd, $60 behind Ann")).toBeInTheDocument();
   const [podium, rest] = screen.getAllByRole('list');
   expect(podium.children).toHaveLength(3);
   expect(rest).toHaveTextContent('Dan');

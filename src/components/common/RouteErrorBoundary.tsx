@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RotateCw } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { logError } from '@/lib/errorLog';
 
@@ -75,9 +75,6 @@ export class RouteErrorBoundary extends Component<Props, State> {
     if (!this.state.error) return this.props.children;
     return (
       <div role="alert" className="flex flex-col items-center px-6 py-16 text-center">
-        <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-gold/30 bg-gold/10">
-          <AlertTriangle className="h-6 w-6 text-gold" aria-hidden="true" />
-        </div>
         <h1 className="font-display text-2xl text-foreground">Something went wrong</h1>
         <p className="mt-2 max-w-xs text-sm text-muted-foreground">
           This screen didn't load. It is usually a new version of the app arriving; reloading fixes it.

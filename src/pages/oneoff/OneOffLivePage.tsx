@@ -1,59 +1,36 @@
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Spade, TriangleAlert } from 'lucide-react';
+import { Link, Navigate } from 'react-router-dom';
+import { TriangleAlert } from 'lucide-react';
 import { useOneOffGame } from '@/contexts/OneOffGameContext';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/common/EmptyState';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
 import { TrackerView } from '@/components/live/TrackerView';
 import { useOneOffLiveController } from '@/components/live/useOneOffLiveController';
 
 export function OneOffLivePage() {
-  const navigate = useNavigate();
   const { game, storageOk } = useOneOffGame();
   const controller = useOneOffLiveController();
-
-  // Back must never leave the app on a deep link or cold PWA start.
-  const goBack = () => {
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate('/one-off');
-  };
 
   // A final-totals game has no live tracker; it is entered on the settle screen.
   if (game?.mode === 'totals') return <Navigate to="/one-off/settle" replace />;
 
+  const notice = !storageOk && (
+    <p className="flex items-start gap-1.5 pt-4 text-sm text-warning">
+      <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+      This game is only kept until you close or refresh this page.
+    </p>
+  );
+
+  if (controller) return <TrackerView controller={controller} title={game?.label.trim() || 'One-off game'} backTo="/one-off" notice={notice} />;
+
   return (
-    <div className="space-y-6">
-      <header className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="-ml-3 shrink-0" onClick={goBack} aria-label="Back">
-          <ArrowLeft className="!size-5" />
+    <GoldPage>
+      <GoldHeader scene="oneoff-none" title="No game in progress" subtitle="Start a live one-off game to track buy-ins here." backTo="/one-off">
+        <Button asChild variant="ink" className="mt-5 h-[3.375rem] w-full text-base">
+          <Link to="/one-off">Go to one-off games</Link>
         </Button>
-        <div className="min-w-0 flex-1">
-          {game?.label.trim() && <p className="section-header truncate">{game.label.trim()}</p>}
-          <h1 className="page-title truncate">One-off game</h1>
-        </div>
-      </header>
-
-      {!storageOk && (
-        <p className="flex items-start gap-1.5 px-1 text-xs text-warning">
-          <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          This game is only kept until you close or refresh this page.
-        </p>
-      )}
-
-      {controller ? (
-        <TrackerView controller={controller} />
-      ) : (
-        <EmptyState
-          icon={Spade}
-          title="No game in progress"
-          description="Start a live one-off game to track buy-ins here."
-          action={
-            <Button asChild>
-              <Link to="/one-off">Go to one-off games</Link>
-            </Button>
-          }
-        />
-      )}
-    </div>
+      </GoldHeader>
+      {notice}
+    </GoldPage>
   );
 }

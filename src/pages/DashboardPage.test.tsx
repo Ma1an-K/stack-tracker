@@ -34,7 +34,7 @@ vi.mock('@/contexts/TourContext', () => ({
   useTourOpen: () => state.tourOpen,
 }));
 
-vi.mock('@/contexts/LiveSessionContext', () => ({ useLiveSession: () => ({ liveSession: state.live, loading: false }) }));
+vi.mock('@/contexts/LiveSessionContext', () => ({ useLiveSession: () => ({ liveSession: state.live, totalBuyIn: 700, seatedCount: 1, loading: false }) }));
 vi.mock('@/hooks/usePersonalStats', () => ({
   usePersonalStats: () => ({ homegameStats: state.stats, recentSessions: [], overallStats: null, loading: false }),
 }));
@@ -45,7 +45,6 @@ vi.mock('@/hooks/useGettingStarted', () => ({
 }));
 vi.mock('@/hooks/useTips', () => ({ useTips: () => ({ shouldShow: () => state.showTips, markSeen: vi.fn() }) }));
 vi.mock('@/components/install/InstallBanner', () => ({ InstallBanner: () => null }));
-vi.mock('@/components/sessions/LiveSessionCard', () => ({ LiveSessionCard: () => <p>Live card</p> }));
 vi.mock('@/components/home/NoHomegameHome', () => ({ NoHomegameHome: () => <p>No homegame home</p> }));
 
 import { DashboardPage } from './DashboardPage';
@@ -125,9 +124,12 @@ describe('DashboardPage main card', () => {
   });
 
   it('leads with the live game while there is one, keeping the last game as a row', () => {
-    state.live = { id: 'l1' };
-    const { getByText, queryByRole } = renderPage();
-    expect(getByText('Live card')).toBeInTheDocument();
+    state.live = { id: 'l1', started_at: '2026-11-19T08:55:00Z', players: [{ player_id: 'a', buy_in: 350 }, { player_id: 'b', buy_in: 350, cash_out: 0 }] };
+    const { getByText, getByRole, queryByRole } = renderPage();
+    expect(getByRole('heading', { name: 'Live now' })).toBeInTheDocument();
+    expect(getByText('$700')).toBeInTheDocument();
+    expect(getByText('1 of 2 seated')).toBeInTheDocument();
+    expect(getByRole('link', { name: 'Back to the table' })).toHaveAttribute('href', '/live-session');
     expect(getByText('Ben won')).toBeInTheDocument();
     expect(queryByRole('link', { name: 'Start live game' })).not.toBeInTheDocument();
   });

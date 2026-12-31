@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { PublicPage } from '@/components/layout/PublicPage';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import {
   PRIVACY_TITLE,
@@ -13,7 +13,7 @@ import {
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-bold tracking-tight pt-4">{title}</h2>
+      <h2 className="font-display pt-6 text-2xl font-semibold">{title}</h2>
       {children}
     </section>
   );
@@ -21,12 +21,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Bullets({ items }: { items: ReactNode[] }) {
   return (
-    <ul className="space-y-2 list-none pl-0">
+    <ul className="list-disc space-y-2 pl-5 marker:text-muted-foreground">
       {items.map((item, i) => (
-        <li key={i} className="flex gap-3">
-          <span className="text-gold mt-1">•</span>
-          <span>{item}</span>
-        </li>
+        <li key={i}>{item}</li>
       ))}
     </ul>
   );
@@ -47,29 +44,11 @@ export function PrivacyPage() {
   );
 
   return (
-    <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
-      <header className="relative z-10 px-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] pt-[max(1rem,env(safe-area-inset-top))]">
-        <div className="max-w-3xl mx-auto flex items-center justify-between py-3">
-          <Link to="/" className="flex items-center gap-2">
-            <img
-              src="/icon-192x192.png"
-              alt="Stack Tracker logo"
-              className="w-8 h-8 rounded-lg shadow-[0_0_12px_hsl(var(--gold)/0.45)]"
-            />
-            <span className="font-bold tracking-tight">Stack Tracker</span>
-          </Link>
-          <Link to="/auth" className="text-sm font-medium text-gold hover:underline underline-offset-4">
-            Sign In
-          </Link>
-        </div>
-      </header>
-
-      <main className="relative z-10 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-6 pb-20">
-        <article className="max-w-2xl mx-auto">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold/80 font-semibold mb-3">Privacy</p>
-          <h1 className="text-3xl sm:text-4xl font-extrabold leading-[1.1] tracking-tight mb-2">Privacy Policy</h1>
-          <p className="text-sm text-muted-foreground mb-8">Last updated {PRIVACY_UPDATED}</p>
-
+    <PublicPage
+      title="Privacy policy"
+      lede={<>Last updated {PRIVACY_UPDATED}</>}
+      narrow
+    >
           <div className="space-y-5 text-base leading-relaxed text-foreground/90">
             <p>
               Stack Tracker is a free app for tracking private home poker games, run by an
@@ -163,18 +142,6 @@ export function PrivacyPage() {
               </p>
             </Section>
           </div>
-        </article>
-      </main>
-
-      <footer className="relative z-10 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-8 border-t border-[hsl(var(--gold)/0.18)] pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <Link to="/" className="hover:text-foreground transition-colors">Stack Tracker — Poker Homegame Manager</Link>
-          <div className="flex items-center gap-4">
-            <Link to="/about" className="hover:text-foreground transition-colors">About</Link>
-            <Link to="/auth" className="hover:text-foreground transition-colors">Sign In</Link>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </PublicPage>
   );
 }

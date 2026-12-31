@@ -55,7 +55,7 @@ export function DeleteAccountSection({ onDeleted }: DeleteAccountSectionProps) {
   };
 
   return (
-    <div className="mt-6 border-t border-border pt-4 space-y-2">
+    <div className="mt-6 space-y-2">
       <p className="text-sm font-medium text-destructive">Delete account</p>
       <p className="text-xs text-muted-foreground">
         Permanently deletes your account and personal data. See the{' '}

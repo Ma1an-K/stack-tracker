@@ -1,12 +1,16 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import type { PlayerStats } from '@/types/database';
-import { PlayerChip } from '@/components/players/PlayerChip';
+import { useGoldScene } from '@/hooks/useGoldScene';
+import { podiumDrops, steps } from '@/lib/gold/shapes';
+import { formatHeadline } from '@/lib/gold/money';
 import { formatProfit } from '@/lib/settlement/format';
 import { ordinal } from '@/lib/recap/recap';
 import { cn } from '@/lib/utils';
 
 interface PodiumProps {
   top: PlayerStats[];
+  /** Changes when the board shows another time frame. */
+  frame: string;
   currency: string;
   myPlayerId?: string;
   onOpen: (stat: PlayerStats) => void;
@@ -14,37 +18,66 @@ interface PodiumProps {
   shiftFor: (playerId: string) => ReactNode;
 }
 
-const STEP = ['min-h-[8rem]', 'min-h-[6.5rem]', 'min-h-[5.5rem]'];
+/** Room above the first step for its chip. */
+const HEADROOM = 100;
+const SIZES = [82, 62, 62];
 
-/** The top three, on steps: second, first, third. */
-export function Podium({ top, currency, myPlayerId, onOpen, badgesFor, shiftFor }: PodiumProps) {
+/**
+ * The top three. The steps are the edge of the gold itself, as tall as each player's
+ * profit, and the chips standing on them belong to the gold layer: this only writes on
+ * them and makes each one a button.
+ */
+export function Podium({ top, frame, currency, myPlayerId, onOpen, badgesFor, shiftFor }: PodiumProps) {
+  const list = useRef<HTMLOListElement>(null);
+  const drops = podiumDrops(top.map((s) => s.netProfit));
+  useGoldScene(
+    `standings-${frame}`,
+    (m) => {
+      const el = list.current;
+      if (!el) return null;
+      const box = m.box(el);
+      const blocks = [...el.children].map((li, i) => {
+        const b = m.box(li);
+        return { left: b.left, right: b.right, top: box.top + HEADROOM + drops[i] };
+      });
+      return {
+        edge: steps(blocks, box.bottom),
+        bottom: box.bottom,
+        chips: top.map((stat, i) => ({
+          id: stat.player.id,
+          name: stat.player.name,
+          x: (blocks[i].left + blocks[i].right) / 2,
+          size: SIZES[i],
+          delay: (top.length - 1 - i) * 90,
+          hop: 660,
+          give: (blocks[i].right - blocks[i].left) / 2.4,
+        })),
+        light: { pale: [m.width / 2, 130], amber: [m.width + 30, box.bottom - 30] },
+      };
+    },
+    [top.map((s) => s.player.id + s.player.name).join(), drops.join()],
+  );
+
   return (
-    <ol className="podium grid grid-cols-3 items-end gap-1.5" aria-label="Top three. Choose a player for head-to-head.">
+    <ol ref={list} className="podium grid grid-cols-3 gap-1" aria-label="Top three. Choose a player for head-to-head.">
       {top.map((stat, i) => (
-        <li
-          key={stat.player.id}
-          data-flip={stat.player.id}
-          style={{ '--d': `${(2 - i) * 170}ms` } as CSSProperties}
-          className={cn('relative flex min-w-0 flex-col items-center', i === 0 ? 'order-2' : i === 1 ? 'order-1' : 'order-3')}
-        >
+        <li key={i} className={cn('relative min-w-0 pb-3 text-center', i === 0 ? 'order-2' : i === 1 ? 'order-1' : 'order-3')} style={{ paddingTop: HEADROOM }}>
           <button
             type="button"
             onClick={() => onOpen(stat)}
             aria-label={`${stat.player.name}, rank ${i + 1}, ${formatProfit(stat.netProfit, currency)}. Open head-to-head`}
-            className="pressable flex w-full min-w-0 flex-col items-center rounded-xl pb-3 pt-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <PlayerChip id={stat.player.id} name={stat.player.name} size={i === 0 ? 84 : 62} className="podium-chip drop-shadow-[0_10px_14px_rgb(0_0_0/0.6)]" />
-            <span className="podium-label mt-2.5 flex max-w-full items-center gap-1 font-semibold">
+            className="absolute inset-0 rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+          />
+          <div className="podium-text pointer-events-none relative px-1" style={{ transform: `translateY(${drops[i]}px)`, '--i': 2 - i } as CSSProperties}>
+            <span aria-hidden="true" className={cn('font-display block pt-3.5 leading-none', i === 0 ? 'text-[2.1rem] text-gold' : 'text-2xl')}>{ordinal(i + 1)}</span>
+            <span aria-hidden="true" className="mt-2 flex items-center justify-center gap-1 font-semibold">
               <span className="truncate">{stat.player.id === myPlayerId ? 'You' : stat.player.name}</span>
               {shiftFor(stat.player.id)}
             </span>
-            <span className={cn('podium-label whitespace-nowrap font-semibold tabular-nums', i === 0 ? 'text-base' : 'text-sm', stat.netProfit >= 0 ? 'profit' : 'loss')}>
-              {formatProfit(stat.netProfit, currency)}
+            <span aria-hidden="true" className={cn('block whitespace-nowrap text-[0.9375rem] font-semibold tabular-nums', stat.netProfit >= 0 ? 'profit' : 'loss')}>
+              {formatHeadline(stat.netProfit, currency, true)}
             </span>
-          </button>
-          <div className={cn('podium-step flex w-full flex-col items-center gap-1.5 rounded-t-lg pt-2.5', STEP[i])} data-first={i === 0 || undefined}>
-            <span aria-hidden="true" className={cn('font-display leading-none', i === 0 ? 'text-[1.75rem] text-gold' : 'text-xl text-foreground/80')}>{ordinal(i + 1)}</span>
-            {badgesFor(stat.player.id)}
+            <span className="pointer-events-auto mt-1.5 flex min-h-[2.25rem] justify-center">{badgesFor(stat.player.id)}</span>
           </div>
         </li>
       ))}

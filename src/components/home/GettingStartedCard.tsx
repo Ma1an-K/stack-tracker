@@ -69,7 +69,7 @@ export function GettingStartedCard({ homegameId, homegameName, checklist, onInvi
   };
 
   return (
-    <section aria-labelledby="getting-started-title" className="surface px-4 pb-2 pt-3.5">
+    <section aria-labelledby="getting-started-title" className="pb-2 pt-3">
       <div className="mb-2 flex items-baseline justify-between">
         <h2 id="getting-started-title" className="text-sm font-semibold">
           Getting started

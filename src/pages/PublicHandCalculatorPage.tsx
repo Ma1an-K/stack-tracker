@@ -1,11 +1,7 @@
 import { Link } from 'react-router-dom';
 import { SidepotCalculator } from '@/components/calculator/SidepotCalculator';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import {
-  MarketingNavbar,
-  btnGold,
-  goldGradient,
-} from '@/components/layout/MarketingNavbar';
+import { PublicCTA, PublicPage } from '@/components/layout/PublicPage';
 
 const TITLE = 'Poker Hand Calculator – Hold\'em, Omaha, Sidepots | Stack Tracker';
 const DESCRIPTION = 'Free poker hand calculator. Enter hole cards and the board to determine winners, sidepots and run-it-twice payouts for Texas Hold\'em and Omaha. No signup.';
@@ -43,39 +39,15 @@ export function PublicHandCalculatorPage() {
   });
 
   return (
-    <div className="min-h-dvh bg-background text-foreground overflow-x-hidden">
-      <div
-        className="pointer-events-none fixed -top-24 -left-16 w-[380px] h-[380px] z-0"
-        style={{ background: 'radial-gradient(circle, hsl(var(--gold)/0.10) 0%, transparent 65%)' }}
-      />
-
-      <MarketingNavbar />
-
-      <main id="main" tabIndex={-1} className="relative z-10 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] pt-28 pb-20">
-        <div className="max-w-6xl mx-auto">
-          <div className="max-w-3xl">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gold/80 font-semibold mb-3">
-              Free tool — No signup
-            </p>
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-[1.1] tracking-tight mb-4">
-              Poker <span className={goldGradient}>Hand</span> Calculator
-            </h1>
-            <p className="text-base sm:text-lg text-muted-foreground mb-8 leading-relaxed">
-              Enter the hole cards and the board, and we'll work out who
-              wins, who chops, and how the sidepots split. Supports Texas
-              Hold'em, Pot-Limit Omaha, multi-way all-ins, run-it-twice, and
-              even two-deck home games. Runs entirely in your browser — no
-              signup, no account, no data sent anywhere.
-            </p>
-          </div>
-
-          <div className="rounded-2xl border border-[hsl(var(--gold)/0.18)] bg-card/40 backdrop-blur-sm p-5 sm:p-6 mb-12">
+    <PublicPage
+      title="Poker hand calculator"
+      lede="Enter the hole cards and the board to see who wins, who chops and how the sidepots split. Hold'em, Omaha, several all-ins, run it twice, even two decks. It all runs in your browser."
+    >
             <SidepotCalculator />
-          </div>
 
-          <section className="max-w-3xl space-y-10">
+          <section className="mt-16 max-w-3xl space-y-10">
             <div>
-              <h2 className="text-2xl font-bold mb-3">
+              <h2 className="font-display mb-3 text-2xl font-semibold">
                 What this calculator does
               </h2>
               <p className="text-muted-foreground leading-relaxed">
@@ -90,7 +62,7 @@ export function PublicHandCalculatorPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold mb-3">Texas Hold'em rules used</h2>
+              <h2 className="font-display mb-3 text-2xl font-semibold">Texas Hold'em rules used</h2>
               <p className="text-muted-foreground leading-relaxed">
                 A player makes the best 5-card hand from any combination of
                 their two hole cards and the five community cards. They can
@@ -102,7 +74,7 @@ export function PublicHandCalculatorPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold mb-3">
+              <h2 className="font-display mb-3 text-2xl font-semibold">
                 Pot-Limit Omaha (PLO) rules used
               </h2>
               <p className="text-muted-foreground leading-relaxed">
@@ -116,7 +88,7 @@ export function PublicHandCalculatorPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold mb-3">
+              <h2 className="font-display mb-3 text-2xl font-semibold">
                 How sidepots are calculated
               </h2>
               <p className="text-muted-foreground leading-relaxed">
@@ -131,13 +103,13 @@ export function PublicHandCalculatorPage() {
             </div>
 
             <div>
-              <h2 className="text-2xl font-bold mb-3">Frequently asked questions</h2>
+              <h2 className="font-display mb-3 text-2xl font-semibold">Frequently asked questions</h2>
               <div className="space-y-5">
                 <div>
                   <h3 className="font-semibold mb-1">
                     Does this work pre-flop or only at showdown?
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-muted-foreground leading-relaxed">
                     The calculator works once the board has at least a
                     flop. It's a hand-resolution / sidepot tool, not a
                     pre-flop equity simulator. For an all-in pre-flop with
@@ -149,7 +121,7 @@ export function PublicHandCalculatorPage() {
                   <h3 className="font-semibold mb-1">
                     Can I add more than two boards (run it three times)?
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-muted-foreground leading-relaxed">
                     Yes. Add as many boards as you want. The pot splits
                     evenly across them, and ties on a single board are
                     chopped within that board.
@@ -159,7 +131,7 @@ export function PublicHandCalculatorPage() {
                   <h3 className="font-semibold mb-1">
                     What's "2 decks" mode for?
                   </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-muted-foreground leading-relaxed">
                     Some home games run with two decks shuffled together to
                     speed up dealing across multiple boards. With two-deck
                     mode on, each card can appear up to twice across hole
@@ -169,7 +141,7 @@ export function PublicHandCalculatorPage() {
                 </div>
                 <div>
                   <h3 className="font-semibold mb-1">Is anything saved?</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-muted-foreground leading-relaxed">
                     No. The whole calculation runs in your browser. Nothing
                     is stored, nothing is sent to a server. If you want to
                     track sessions, settlements, and stats over time across
@@ -184,48 +156,9 @@ export function PublicHandCalculatorPage() {
             </div>
           </section>
 
-          <div className="mt-16 max-w-3xl rounded-2xl border border-[hsl(var(--gold)/0.25)] bg-gradient-to-br from-card/60 to-background/40 p-6 sm:p-8 text-center">
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-2">
-              Run a regular poker night?
-            </h2>
-            <p className="text-muted-foreground mb-5 max-w-md mx-auto text-sm sm:text-base">
-              Stack Tracker remembers your players, tracks lifetime profit, and
-              keeps a leaderboard across every session. Free — no card required.
-            </p>
-            <Link to="/auth?mode=signup" className={btnGold}>
-              Start tracking your homegame
-            </Link>
+          <div className="mt-16">
+            <PublicCTA title="Run a regular poker night?" body="Stack Tracker remembers your players, tracks lifetime profit and keeps a leaderboard across every session." action="Start tracking your homegame" />
           </div>
-        </div>
-      </main>
-
-      <footer className="relative z-10 px-[max(1.25rem,env(safe-area-inset-left))] pr-[max(1.25rem,env(safe-area-inset-right))] py-8 border-t border-[hsl(var(--gold)/0.18)] pb-[max(2rem,env(safe-area-inset-bottom))]">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-          <Link to="/" className="flex items-center gap-2 hover:text-foreground transition-colors">
-            <img
-              src="/icon-192x192.png"
-              alt=""
-              aria-hidden="true"
-              className="w-5 h-5 rounded"
-            />
-            <span>Stack Tracker — Poker Homegame Manager</span>
-          </Link>
-          <div className="flex items-center gap-4">
-            <Link
-              to="/poker-settlement-calculator"
-              className="hover:text-foreground transition-colors"
-            >
-              Settlement Calculator
-            </Link>
-            <Link to="/about" className="hover:text-foreground transition-colors">
-              About
-            </Link>
-            <Link to="/auth" className="hover:text-foreground transition-colors">
-              Sign In
-            </Link>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </PublicPage>
   );
 }

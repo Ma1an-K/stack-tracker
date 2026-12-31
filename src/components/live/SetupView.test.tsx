@@ -1,3 +1,4 @@
+import { MemoryRouter } from 'react-router-dom';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SetupView } from './SetupView';
@@ -11,7 +12,7 @@ const players = [
 describe('SetupView initialSelected', () => {
   it('renders the seeded players as selected and can start at the default buy-in', () => {
     const onStart = vi.fn().mockResolvedValue(undefined);
-    render(<SetupView players={players} onStart={onStart} initialSelected={['p1', 'p2', 'p3']} />);
+    render(<SetupView players={players} onStart={onStart} initialSelected={['p1', 'p2', 'p3']} />, { wrapper: MemoryRouter });
     for (const name of ['Ann', 'Ben', 'Cat']) {
       expect(screen.getByRole('button', { name }).getAttribute('aria-pressed')).toBe('true');
     }
@@ -29,7 +30,7 @@ describe('SetupView initialSelected', () => {
   });
 
   it('starts with nobody selected by default', () => {
-    render(<SetupView players={players} onStart={vi.fn()} />);
+    render(<SetupView players={players} onStart={vi.fn()} />, { wrapper: MemoryRouter });
     expect(screen.getByRole('button', { name: 'Ann' }).getAttribute('aria-pressed')).toBe('false');
     expect((screen.getByRole('button', { name: /start session/i }) as HTMLButtonElement).disabled).toBe(true);
   });

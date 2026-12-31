@@ -101,7 +101,7 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={setRefs}
       className={cn(
-        "fixed z-50 grid w-full gap-4 border border-border bg-popover text-popover-foreground shadow-[0_-20px_60px_-20px_hsl(0_0%_0%/0.9)] inset-x-0 bottom-[var(--kb-inset,0px)] max-h-[calc(92dvh-var(--kb-inset,0px))] overflow-y-auto overscroll-contain rounded-t-[1.5rem] border-b-0 px-5 pt-7 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out sm:inset-x-auto sm:bottom-auto sm:left-[50%] sm:top-[50%] sm:max-h-[88dvh] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-2xl sm:border-b sm:p-6 sm:data-[state=open]:animate-in sm:data-[state=closed]:animate-out sm:data-[state=closed]:fade-out-0 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95 sm:duration-200",
+        "fixed z-50 grid w-full gap-4 bg-popover text-popover-foreground inset-x-0 bottom-[var(--kb-inset,0px)] max-h-[calc(92dvh-var(--kb-inset,0px))] overflow-y-auto overscroll-contain rounded-t-[1.5rem] px-5 pt-7 pb-[calc(1.25rem+env(safe-area-inset-bottom))] data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out sm:inset-x-auto sm:bottom-auto sm:left-[50%] sm:top-[50%] sm:max-h-[88dvh] sm:max-w-lg sm:translate-x-[-50%] sm:translate-y-[-50%] sm:rounded-2xl sm:border-b sm:p-6 sm:data-[state=open]:animate-in sm:data-[state=closed]:animate-out sm:data-[state=closed]:fade-out-0 sm:data-[state=open]:fade-in-0 sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95 sm:duration-200",
         className,
       )}
       {...props}

@@ -2,8 +2,6 @@ import { PlayerChip } from '@/components/players/PlayerChip';
 import { useMemo } from 'react';
 import { SessionWithPlayers, Player } from '@/types/database';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Card, CardContent } from '@/components/ui/card';
-import { Swords, CalendarDays } from 'lucide-react';
 import { H2HChart } from './H2HChart';
 import { formatCurrency, formatProfit } from '@/lib/settlement/format';
 import { parseISO, format } from 'date-fns';
@@ -109,12 +107,9 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Swords className="h-5 w-5 text-gold" aria-hidden="true" />
-              Head to Head
-            </DialogTitle>
+            <DialogTitle>Head to head</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground text-center py-6">
+          <p className="text-muted-foreground">
             Claim a player to see head-to-head stats
           </p>
         </DialogContent>
@@ -127,12 +122,9 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Swords className="h-5 w-5 text-gold" aria-hidden="true" />
-              Head to Head
-            </DialogTitle>
+            <DialogTitle>Head to head</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground text-center py-6">
+          <p className="text-muted-foreground">
             That's you! Select another player to compare.
           </p>
         </DialogContent>
@@ -148,18 +140,15 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Swords className="h-5 w-5 text-gold" aria-hidden="true" />
-            Head to Head
-          </DialogTitle>
+          <DialogTitle>Head to head</DialogTitle>
         </DialogHeader>
 
         {stats.sharedSessions === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-6">
+          <p className="text-muted-foreground">
             You and {opponent.name} haven't played together yet
           </p>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-6">
             {/* Names header */}
             <div className="grid grid-cols-3 items-center text-center text-sm">
               <div className="flex min-w-0 flex-col items-center gap-2 font-semibold">
@@ -175,27 +164,27 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
 
             {/* Win record bar */}
             <div className="space-y-1.5">
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>{stats.myWins}W</span>
+              <div className="flex justify-between text-sm text-muted-foreground">
+                <span className="font-semibold text-foreground">{stats.myWins} won</span>
                 <span>{stats.sharedSessions} sessions together</span>
-                <span>{stats.opponentWins}W</span>
+                <span className="font-semibold text-foreground">{stats.opponentWins} won</span>
               </div>
-              <div className="flex h-3 rounded-full overflow-hidden bg-muted">
+              <div className="flex h-3 gap-0.5 overflow-hidden rounded-full">
                 {myWinPct > 0 && (
                   <div
-                    className="bg-success transition-all"
+                    className="bg-gold"
                     style={{ width: `${myWinPct}%` }}
                   />
                 )}
                 {stats.ties > 0 && (
                   <div
-                    className="bg-muted-foreground/30 transition-all"
+                    className="bg-muted-foreground/30"
                     style={{ width: `${100 - myWinPct - oppWinPct}%` }}
                   />
                 )}
                 {oppWinPct > 0 && (
                   <div
-                    className="bg-destructive transition-all"
+                    className="bg-foreground"
                     style={{ width: `${oppWinPct}%` }}
                   />
                 )}
@@ -205,15 +194,15 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
             {/* Stats grid */}
             <div className="grid grid-cols-3 gap-y-3 text-center text-sm">
               <StatCell value={formatProfit(stats.myTotalProfit, currency)} positive={stats.myTotalProfit >= 0} />
-              <div className="text-xs text-muted-foreground self-center">Total P&L</div>
+              <div className="text-sm text-muted-foreground self-center">Total</div>
               <StatCell value={formatProfit(stats.opponentTotalProfit, currency)} positive={stats.opponentTotalProfit >= 0} />
 
               <StatCell value={formatProfit(stats.myAvgProfit, currency)} positive={stats.myAvgProfit >= 0} />
-              <div className="text-xs text-muted-foreground self-center">Avg/Session</div>
+              <div className="text-sm text-muted-foreground self-center">Per session</div>
               <StatCell value={formatProfit(stats.opponentAvgProfit, currency)} positive={stats.opponentAvgProfit >= 0} />
 
               <StatCell value={formatCurrency(stats.myBiggestWin, currency)} positive />
-              <div className="text-xs text-muted-foreground self-center">Best Session</div>
+              <div className="text-sm text-muted-foreground self-center">Best night</div>
               <StatCell value={formatCurrency(stats.opponentBiggestWin, currency)} positive />
             </div>
 
@@ -227,15 +216,11 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
 
             {/* Recent results */}
             {stats.recentResults.length > 0 && (
-              <Card>
-                <CardContent className="p-4 sm:p-5">
-                  <div className="mb-3 flex items-center gap-2">
-                    <CalendarDays className="h-4 w-4 text-gold" aria-hidden="true" />
-                    <span className="section-header">Recent sessions</span>
-                  </div>
-                  <div className="space-y-1.5">
+              <section>
+                  <h3 className="section-header mb-3">Recent sessions</h3>
+                  <div className="space-y-2">
                     {stats.recentResults.slice(0, 10).map((r, i) => (
-                      <div key={i} className="grid grid-cols-3 text-xs tabular-nums">
+                      <div key={i} className="grid grid-cols-3 text-sm font-medium tabular-nums">
                         <span className={r.myProfit >= 0 ? 'profit' : 'loss'}>
                           {formatProfit(r.myProfit, currency)}
                         </span>
@@ -248,8 +233,7 @@ export function HeadToHead({ open, onOpenChange, myPlayer, opponent, sessions, c
                       </div>
                     ))}
                   </div>
-                </CardContent>
-              </Card>
+              </section>
             )}
           </div>
         )}

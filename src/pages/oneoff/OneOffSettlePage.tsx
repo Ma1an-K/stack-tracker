@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Loader2, Save, Share2, Spade, TriangleAlert } from 'lucide-react';
+import { Loader2, Save, Share2, TriangleAlert } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useOneOffGame } from '@/contexts/OneOffGameContext';
 import { useOneOffHistory } from '@/hooks/useOneOffHistory';
@@ -8,7 +8,8 @@ import { useInstallNudge } from '@/contexts/InstallNudgeContext';
 import { toast } from '@/hooks/use-toast';
 import { settleOneOffGame } from '@/lib/oneOff/settle';
 import { formatCurrency } from '@/lib/settlement/format';
-import { describeRefusal, summaryOf, transfersOf } from '@/lib/settlement/settle';
+import { describeRefusal, roundToCent, summaryOf, transfersOf } from '@/lib/settlement/settle';
+import { at } from '@/lib/gold/at';
 import type { OneOffAction } from '@/lib/oneOff/reducer';
 import { PlayerChip } from '@/components/players/PlayerChip';
 import { Button } from '@/components/ui/button';
@@ -26,7 +27,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { EmptyState } from '@/components/common/EmptyState';
+import { BigMoney } from '@/components/gold/BigMoney';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
 import { SettlePlayers } from '@/components/oneoff/SettlePlayers';
 import { SettlePayments } from '@/components/oneoff/SettlePayments';
 import { buildOneOffShareText, shareText } from '@/components/oneoff/share';
@@ -42,40 +45,15 @@ export function OneOffSettlePage() {
   // The currency typed so far; committed on blur so a one-character symbol can be replaced.
   const [currencyDraft, setCurrencyDraft] = useState<string | null>(null);
 
-  // Back must never leave the app on a deep link or cold PWA start.
-  const goBack = () => {
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate('/one-off');
-  };
-
-  const header = (
-    <header className="flex items-center gap-2">
-      <Button variant="ghost" size="icon" className="-ml-3 shrink-0" onClick={goBack} aria-label="Back">
-        <ArrowLeft className="!size-5" />
-      </Button>
-      <div className="min-w-0 flex-1">
-        <p className="section-header truncate">{game?.label.trim() || 'One-off game'}</p>
-        <h1 className="page-title truncate">Settle up</h1>
-      </div>
-    </header>
-  );
-
   if (!game) {
     return (
-      <div className="space-y-6">
-        {header}
-        <EmptyState
-          icon={Spade}
-          title="No game in progress"
-          description="Start a one-off game or enter final totals to settle up."
-          action={
-            <Button asChild>
-              <Link to="/one-off">Go to one-off games</Link>
-            </Button>
-          }
-        />
-      </div>
+      <GoldPage>
+        <GoldHeader scene="oneoff-none" title="No game in progress" subtitle="Start a one-off game or enter final totals to settle up." backTo="/one-off">
+          <Button asChild variant="ink" className="mt-5 h-[3.375rem] w-full text-base">
+            <Link to="/one-off">Go to one-off games</Link>
+          </Button>
+        </GoldHeader>
+      </GoldPage>
     );
   }
 
@@ -94,6 +72,8 @@ export function OneOffSettlePage() {
     game.payments
   );
   const transfers = transfersOf(settlement);
+  const buyIns = game.players.reduce((sum, p) => sum + p.buy_in, 0);
+  const left = roundToCent(buyIns - game.players.reduce((sum, p) => sum + (p.cash_out ?? 0), 0));
   const ready = settlement.status === 'settled' && missing.length === 0;
   const nameOf = (id: string) => game.players.find(p => p.id === id)?.name ?? 'Unknown';
 
@@ -128,17 +108,27 @@ export function OneOffSettlePage() {
   };
 
   return (
-    <div className="space-y-4">
-      {header}
+    <GoldPage>
+      <GoldHeader
+        scene="oneoff-settle"
+        title="Settle up"
+        subtitle={game.label.trim() || undefined}
+        backTo="/one-off"
+        chips={game.players.map(p => ({ id: p.id, name: p.name }))}
+      >
+        <p className="mt-3 font-semibold">{buyIns === 0 ? 'Buy-ins' : left === 0 ? 'Balanced' : left < 0 ? 'Cashed out too much' : 'Left to cash out'}</p>
+        <p className="big-money-fit mt-3"><BigMoney value={left === 0 ? buyIns : Math.abs(left)} currency={currency} /></p>
+      </GoldHeader>
 
       {!storageOk && (
-        <p className="flex items-start gap-1.5 px-1 text-xs text-warning">
+        <p className="flex items-start gap-1.5 pt-4 text-sm text-warning">
           <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           This game is only kept until you close or refresh this page.
         </p>
       )}
 
-      <section className="surface grid grid-cols-2 gap-3 p-3 sm:p-4">
+      <div className="space-y-9 pb-6 pt-5">
+      <section className="row-in grid grid-cols-2 gap-3">
         <div className="col-span-2 space-y-1.5">
           <Label htmlFor="oneoff-label">Label</Label>
           <Input
@@ -181,34 +171,34 @@ export function OneOffSettlePage() {
         </div>
       </section>
 
-      <SettlePlayers game={game} summary={summaryOf(settlement)} run={run} disabled={saving} />
+      <div className="row-in" style={at(1)}><SettlePlayers game={game} summary={summaryOf(settlement)} run={run} disabled={saving} /></div>
       <SettlePayments game={game} run={run} disabled={saving} />
 
-      <section className="surface space-y-2 p-3 sm:p-4" aria-live="polite">
-        <h2 className="section-header px-1 pb-1">Who pays whom</h2>
+      <section aria-live="polite">
+        <h2 className="section-header pb-1">Who pays whom</h2>
         {/* Until every cash-out is in, the gap and the transfers would treat the gaps as 0: say what is missing instead. */}
         {missing.length > 0 ? null : settlement.status === 'refused' ? (
-          <p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2.5 text-sm font-medium text-destructive">
+          <p className="font-medium text-destructive">
             {describeRefusal(settlement.reason, currency)}
           </p>
         ) : transfers.length === 0 ? (
-          <p className="px-1 text-sm text-muted-foreground">Nobody owes anything.</p>
+          <p className="text-muted-foreground">Nobody owes anything.</p>
         ) : (
           transfers.map((t, i) => (
-            <div key={i} className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 px-3 text-sm">
-              <PlayerChip id={t.from_id} name={nameOf(t.from_id)} size={26} />
+            <div key={i} className="flex min-h-[52px] items-center gap-2.5">
+              <PlayerChip id={t.from_id} name={nameOf(t.from_id)} size={32} />
               <span>{`${nameOf(t.from_id)} pays ${nameOf(t.to_id)} ${formatCurrency(t.amount, currency)}`}</span>
             </div>
           ))
         )}
         {missing.length > 0 && (
-          <p className="px-1 text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             {`Still to enter a cash-out: ${missing.map(p => p.name).join(', ')}`}
           </p>
         )}
       </section>
 
-      <section className="surface space-y-1.5 p-3 sm:p-4">
+      <section className="space-y-1.5">
         <Label htmlFor="oneoff-notes">Notes</Label>
         <Textarea
           id="oneoff-notes"
@@ -220,16 +210,18 @@ export function OneOffSettlePage() {
       </section>
 
       {saveError && (
-        <p role="alert" className="px-1 text-sm font-medium text-destructive">{saveError}</p>
+        <p role="alert" className="text-sm font-medium text-destructive">{saveError}</p>
       )}
 
-      <div className="sticky bottom-0 z-10 -mx-1 space-y-2 rounded-2xl border border-border/70 bg-[hsl(var(--popover)/0.92)] p-2.5 shadow-[0_16px_40px_-16px_hsl(0_0%_0%/0.95)] backdrop-blur-xl">
+      </div>
+
+      <div className="action-bar space-y-1">
         <div className="flex gap-2">
-          <Button variant="secondary" size="lg" className="flex-1" disabled={!ready} onClick={handleShare}>
+          <Button variant="secondary" size="lg" className="flex-1 px-4" disabled={!ready} onClick={handleShare}>
             <Share2 />
             Share
           </Button>
-          <Button size="lg" className="flex-[2]" disabled={!ready || saving || !user} onClick={handleSave}>
+          <Button size="lg" className="flex-[2] px-4" disabled={!ready || saving || !user} onClick={handleSave}>
             {saving ? <Loader2 className="animate-spin" /> : <Save />}
             Save to my history
           </Button>
@@ -258,6 +250,6 @@ export function OneOffSettlePage() {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-    </div>
+    </GoldPage>
   );
 }

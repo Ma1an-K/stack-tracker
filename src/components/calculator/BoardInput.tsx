@@ -68,10 +68,10 @@ export function BoardInput({
   return (
     <div className={cn(
       "surface",
-      isMobile ? "p-3 space-y-2" : "p-4 space-y-3"
+      isMobile ? "p-4 space-y-3" : "p-4 space-y-3"
     )}>
       <div className="flex items-center justify-between">
-        <h3 className="font-medium text-sm">
+        <h3 className="text-base font-semibold">
           {boardIndex === 0 ? 'Board' : `Runout ${boardIndex + 1}`}
         </h3>
         {canRemove && (
@@ -89,7 +89,7 @@ export function BoardInput({
       
       {/* Flop */}
       <div className="space-y-1">
-        <Label className="text-xs text-muted-foreground">Flop</Label>
+        <Label className="block text-sm font-normal text-muted-foreground">Flop</Label>
         <div className="flex gap-1">
           {[0, 1, 2].map((i) => (
             <CardSlot
@@ -108,7 +108,7 @@ export function BoardInput({
       {/* Turn and River */}
       <div className="flex gap-4">
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">Turn</Label>
+          <Label className="block text-sm font-normal text-muted-foreground">Turn</Label>
           <CardSlot
             card={board.turn}
             usedCards={cardsForPicker}
@@ -120,7 +120,7 @@ export function BoardInput({
         </div>
         
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">River</Label>
+          <Label className="block text-sm font-normal text-muted-foreground">River</Label>
           <CardSlot
             card={board.river}
             usedCards={cardsForPicker}
@@ -188,14 +188,14 @@ export function BoardsList({ boards, usedCards, onUpdate, maxPerCard = 1 }: Boar
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <h2 className="font-semibold text-sm">Community Cards</h2>
+        <h2 className="section-header">Community cards</h2>
         <Button
-          variant="outline"
+          variant="secondary"
           size="sm"
           onClick={addBoard}
         >
-          <Plus className="w-4 h-4 mr-1" />
-          Add Runout
+          <Plus />
+          Add runout
         </Button>
       </div>
 
@@ -219,19 +219,17 @@ export function BoardsList({ boards, usedCards, onUpdate, maxPerCard = 1 }: Boar
                   variant="ghost"
                   size="sm"
                   onClick={() => copyFromFirst(index, 'flop')}
-                  className="text-xs h-7 px-2"
                 >
-                  <Copy className="w-3 h-3 mr-1" />
-                  Copy Flop
+                  <Copy />
+                  Copy flop
                 </Button>
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => copyFromFirst(index, 'turn')}
-                  className="text-xs h-7 px-2"
                 >
-                  <Copy className="w-3 h-3 mr-1" />
-                  Copy Turn
+                  <Copy />
+                  Copy turn
                 </Button>
               </div>
             )}

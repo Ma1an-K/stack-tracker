@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-31
+
+### Gold from the top (the whole app)
+
+New look for every page, including sign-in, first run and the public site: one sheet of gold holds what the page is about, and everything else is plain rows on
+black. The landing page has new, shorter copy and real app pictures (made-up data). Chips and the edge of the gold carry over from page to page. Large amounts now have commas across the app.
+Rules, before and after pictures and checks: [design/gold-from-the-top.md](design/gold-from-the-top.md).
+
 ## 2026-04-15
 
 ### Onboarding Tutorial Tours

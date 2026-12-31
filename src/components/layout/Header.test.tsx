@@ -97,7 +97,7 @@ describe('Header club menu one-off tile', () => {
     game = makeGame(5);
     renderHeader();
     openClub();
-    expect(screen.getByRole('button', { name: 'Resume game · 5' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Resume game, 5 players' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'One-off' })).not.toBeInTheDocument();
   });
 

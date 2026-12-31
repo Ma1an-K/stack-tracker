@@ -1,20 +1,24 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
-import { Crown, Loader2, Share2, X } from 'lucide-react';
+import { Loader2, Share2, X } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { useSessions } from '@/hooks/useSessions';
 import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/common/EmptyState';
-import { CountUp } from '@/components/motion/CountUp';
+import { BigMoney } from '@/components/gold/BigMoney';
+import { GoldStage } from '@/components/gold/GoldStage';
+import { useGoldScene } from '@/hooks/useGoldScene';
 import { PlayerChip } from '@/components/players/PlayerChip';
 import { buildRecap, listNames, ordinal } from '@/lib/recap/recap';
 import { shareRecap } from '@/lib/recap/shareImage';
 import { badgeArt } from '@/lib/badgeArt';
 import { formatCurrency, formatProfit } from '@/lib/settlement/format';
+import { hopChip } from '@/lib/gold/stage';
+import { chipsAlong } from '@/lib/gold/chips';
+import { sheet } from '@/lib/gold/shapes';
 import { cn } from '@/lib/utils';
 
 const ROW_MS = 170;
@@ -59,6 +63,33 @@ export function RecapPage() {
   const winnerAt = 350 + count * ROW_MS + 200;
   const restAt = winnerAt + 900;
   const swing = Math.max(1, ...(recap?.results.map((r) => Math.abs(r.profit)) ?? []));
+  // Everyone's chip on the edge, best first. They land in the order the results come in, so the winner is last.
+  const ledge = useRef<HTMLDivElement>(null);
+  useGoldScene(
+    'recap',
+    (m) => {
+      if (!ledge.current) return null;
+      const box = m.box(ledge.current);
+      return {
+        edge: sheet(m.width, box.bottom),
+        bottom: box.bottom,
+        chips: chipsAlong(box, recap?.results.map((r) => r.player) ?? []).map((chip, i) => (play ? { ...chip, delay: 350 + (count - 1 - i) * ROW_MS } : chip)),
+        light: { pale: [m.width * 0.3, 30], amber: [m.width + 20, box.bottom + 120] },
+      };
+    },
+    [recap?.results.map((r) => r.player.id + r.player.name).join(), !recap && !loading],
+  );
+  const winners = recap?.winners.map((w) => w.player.id).join();
+  const [announced, setAnnounced] = useState(!fresh);
+  useEffect(() => {
+    if (!winners || announced) return;
+    const wait = setTimeout(() => {
+      setAnnounced(true);
+      winners.split(',').forEach(hopChip);
+    }, play ? winnerAt : 0);
+    return () => clearTimeout(wait);
+  }, [winners, announced, play, winnerAt]);
+
   const delay = (ms: number) => (play ? { animationDelay: `${ms}ms` } : undefined);
 
   return createPortal(
@@ -69,11 +100,12 @@ export function RecapPage() {
       aria-label="Session recap"
       data-play={play || undefined}
       onPointerDown={() => play && setSkipped(true)}
-      className="recap fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-background"
+      className="recap fixed inset-0 overflow-x-hidden z-50 overflow-y-auto overscroll-contain bg-background"
     >
-      <div className="mx-auto flex min-h-full w-full max-w-lg flex-col px-4 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-        <div className="flex items-center justify-between">
-          <p className="text-sm text-muted-foreground">
+      <GoldStage scroller={scroller} shell={scroller} />
+      <div data-page className="relative z-[1] mx-auto flex min-h-full w-full max-w-lg flex-col px-[1.375rem] pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+        <div className="on-gold flex items-center justify-between">
+          <p>
             {recap ? format(parseISO(recap.session.date), 'EEEE d MMMM') : homegame?.name}
           </p>
           <Button variant="ghost" size="icon" className="-mr-2" onClick={close} aria-label="Close recap">
@@ -87,45 +119,37 @@ export function RecapPage() {
               <Loader2 className="h-6 w-6 animate-spin text-gold" />
             </div>
           ) : (
-            <EmptyState icon={Crown} title="That session isn't here" description="It may have been deleted." action={<Button onClick={close}>Back to sessions</Button>} />
+            <div className="on-gold pt-2">
+              <h1 className="page-title">That session isn't here</h1>
+              <p className="mt-1">It may have been deleted.</p>
+              <Button variant="ink" className="mt-5 h-[3.375rem] w-full text-base" onClick={close}>Back to sessions</Button>
+              <div ref={ledge} aria-hidden="true" className="h-6" />
+            </div>
           )
         ) : (
           <>
-            <header className="recap-winner flex flex-col items-center pb-7 pt-3 text-center" style={delay(winnerAt)}>
-              {recap.winners.length > 0 && (
-                <>
-                  <Crown className="recap-crown h-7 w-7 fill-gold/25 text-gold" style={delay(winnerAt + 260)} aria-hidden="true" />
-                  <div className="mt-1.5 flex justify-center">
-                    {recap.winners.map((w, i) => (
-                      <PlayerChip key={w.player.id} id={w.player.id} name={w.player.name} size={recap.winners.length > 1 ? 96 : 124} className={cn('recap-chip', i > 0 && '-ml-6')} />
-                    ))}
-                  </div>
-                </>
-              )}
-              <h1 className="font-display mt-4 text-[2.1rem] leading-tight">
-                {recap.winners.length === 0
-                  ? 'Everyone broke even'
-                  : recap.winners.length === 1
-                    ? `${recap.winners[0].player.name} wins the night`
-                    : `${listNames(recap.winners.map((w) => w.player.name))} split the night`}
-              </h1>
-              {recap.winners.length > 0 && (
-                <p className="font-display profit mt-1 text-[3.5rem] leading-none tabular-nums">
-                  <CountUp
-                    value={recap.winners[0].profit}
-                    from={fresh ? 0 : undefined}
-                    delay={play ? winnerAt + 150 : 0}
-                    duration={play ? 800 : 0}
-                    format={(v) => formatProfit(v, currency)}
-                  />
-                </p>
-              )}
-              <p className="mt-3 text-sm text-muted-foreground tabular-nums">
+            <header className="on-gold pt-2">
+              <div className="recap-winner" style={delay(winnerAt)}>
+                <h1 className="page-title text-balance">
+                  {recap.winners.length === 0
+                    ? 'Everyone broke even'
+                    : recap.winners.length === 1
+                      ? `${recap.winners[0].player.name} wins the night`
+                      : `${listNames(recap.winners.map((w) => w.player.name))} split the night`}
+                </h1>
+                {recap.winners.length > 0 && (
+                  <p className="big-money-fit mt-4">
+                    <BigMoney value={recap.winners[0].profit} currency={currency} signed waiting={!announced} />
+                  </p>
+                )}
+              </div>
+              <p className="mt-3 tabular-nums">
                 {count} players put in {formatCurrency(recap.pot, currency)}
               </p>
+              <div ref={ledge} aria-hidden="true" className="h-[3.75rem]" />
             </header>
 
-            <ol className="space-y-1" aria-label="Results, best first">
+            <ol className="space-y-1.5 pt-5" aria-label="Results, best first">
               {recap.results.map((r, i) => (
                 <li
                   key={r.player.id}
@@ -135,7 +159,7 @@ export function RecapPage() {
                   <PlayerChip id={r.player.id} name={r.player.name} size={36} />
                   <span className="truncate font-medium">{r.player.name}</span>
                   <span className="relative h-3" aria-hidden="true">
-                    <span className="absolute inset-y-[-0.5rem] left-1/2 w-px bg-border" />
+                    <span className="absolute inset-y-[-0.375rem] left-1/2 w-px bg-border" />
                     <span
                       className={cn('recap-bar absolute inset-y-0', r.profit >= 0 ? 'left-1/2 origin-left rounded-r-full bg-success' : 'right-1/2 origin-right rounded-l-full bg-destructive')}
                       style={{ width: `${(Math.abs(r.profit) / swing) * 50}%`, ...delay(420 + (count - 1 - i) * ROW_MS) }}
@@ -151,11 +175,11 @@ export function RecapPage() {
             <div className="recap-rest space-y-8 pb-6 pt-8" style={delay(restAt)}>
               {(recap.moves.length > 0 || recap.earned.length > 0) && (
                 <section aria-labelledby="recap-changed">
-                  <h2 id="recap-changed" className="font-display text-xl">What changed</h2>
+                  <h2 id="recap-changed" className="section-header">What changed</h2>
                   <ul className="mt-3 space-y-3">
                     {recap.moves.map((m) => (
                       <li key={m.player.id} className="flex min-h-[56px] items-center gap-3.5">
-                        <span className="font-display grid w-14 shrink-0 place-items-center text-[1.75rem] leading-none text-gold">{ordinal(m.to)}</span>
+                        <span className="font-display grid w-14 shrink-0 place-items-center text-[1.75rem] leading-none">{ordinal(m.to)}</span>
                         <span className="text-[0.9375rem]">
                           <span className="font-semibold">{m.player.name}</span> moves up from {ordinal(m.from!)}
                           {m.passed.length > 0 && <>, past {listNames(m.passed.map((p) => p.name))}</>}
@@ -171,7 +195,7 @@ export function RecapPage() {
                           </span>
                           <span className="text-[0.9375rem]">
                             <span className="font-semibold">{player.name}</span> picks up {badge.badge.name}
-                            <span className="block text-[0.8125rem] text-muted-foreground">{badge.badge.description}</span>
+                            <span className="block text-sm text-muted-foreground">{badge.badge.description}</span>
                           </span>
                         </li>
                       );
@@ -182,8 +206,8 @@ export function RecapPage() {
 
               {recap.transfers.length > 0 && (
                 <section aria-labelledby="recap-settle">
-                  <h2 id="recap-settle" className="font-display text-xl">Who pays who</h2>
-                  <ul className="mt-2 divide-y divide-border/50">
+                  <h2 id="recap-settle" className="section-header">Who pays who</h2>
+                  <ul className="mt-2">
                     {recap.transfers.map((t, i) => (
                       <li key={i} className="flex min-h-[56px] items-center gap-2.5 text-[0.9375rem]">
                         <PlayerChip id={t.from.id} name={t.from.name} size={30} />
@@ -198,7 +222,7 @@ export function RecapPage() {
               )}
             </div>
 
-            <div className="sticky bottom-0 -mx-4 mt-auto flex gap-2.5 bg-gradient-to-t from-background from-80% to-transparent px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-6">
+            <div className="action-bar mt-auto flex gap-2.5 !pb-[calc(env(safe-area-inset-bottom)+1rem)] after:hidden">
               <Button size="lg" variant="secondary" className="flex-1" onClick={close}>Done</Button>
               <Button size="lg" className="flex-[2]" onClick={share} disabled={sharing}>
                 {sharing ? <Loader2 className="animate-spin" /> : <Share2 />}

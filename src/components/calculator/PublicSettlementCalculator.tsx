@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Plus, Trash2, ArrowRight, Calculator as CalculatorIcon } from 'lucide-react';
+import { Plus, Trash2, ArrowRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { settleCalculatorRows, type CalculatorRow } from '@/lib/calculator/settle';
 import { describeRefusal, summaryOf } from '@/lib/settlement/settle';
 import { formatCurrency, formatProfit } from '@/lib/settlement/format';
@@ -65,11 +68,11 @@ export function PublicSettlementCalculator() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-[hsl(var(--gold)/0.18)] bg-card/40 backdrop-blur-sm p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+    <div className="space-y-12">
+      <div>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
           <div>
-            <h2 className="text-lg font-semibold">Players</h2>
+            <h2 className="section-header">Players</h2>
             <p className="text-sm text-muted-foreground">
               Enter every player's total buy-in and final cash-out.
             </p>
@@ -79,7 +82,7 @@ export function PublicSettlementCalculator() {
             <select
               value={currencyCode}
               onChange={e => setCurrencyCode(e.target.value)}
-              className="min-h-[44px] bg-background border border-[hsl(var(--gold)/0.25)] rounded-md px-2 py-2 text-base sm:text-sm text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="min-h-[44px] rounded-xl bg-input px-3 py-2 text-base text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               {CURRENCIES.map(c => (
                 <option key={c.code} value={c.code}>
@@ -90,9 +93,9 @@ export function PublicSettlementCalculator() {
           </label>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-6 sm:space-y-3">
           {/* Header row (sm and up) */}
-          <div className="hidden sm:grid grid-cols-[1fr_120px_120px_40px] gap-3 px-3 text-xs uppercase tracking-wider text-muted-foreground">
+          <div className="hidden sm:grid grid-cols-[1fr_120px_120px_44px] gap-3 text-sm text-muted-foreground">
             <span>Name</span>
             <span className="text-right">Buy-in</span>
             <span className="text-right">Cash-out</span>
@@ -102,38 +105,36 @@ export function PublicSettlementCalculator() {
           {players.map((p, idx) => (
             <div
               key={p.id}
-              className="grid grid-cols-1 sm:grid-cols-[1fr_120px_120px_40px] gap-2 sm:gap-3 sm:items-center p-3 rounded-lg bg-background/60 border border-[hsl(var(--gold)/0.12)]"
+              className="grid grid-cols-[1fr_1fr_2.75rem] gap-2 sm:grid-cols-[1fr_120px_120px_44px] sm:gap-3 sm:items-center"
             >
-              <input
+              <Input
                 type="text"
                 value={p.name}
                 onChange={e => updatePlayer(p.id, { name: e.target.value })}
                 placeholder={`Player ${idx + 1}`}
                 aria-label={`Player ${idx + 1} name`}
-                className="min-h-[44px] bg-transparent border border-transparent focus:border-[hsl(var(--gold)/0.35)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-md px-2 py-2 text-base sm:text-sm"
+                className="col-span-3 h-11 sm:col-span-1"
               />
-              <div className="grid grid-cols-2 sm:contents gap-2">
-                <label className="sm:hidden text-xs text-muted-foreground self-center">Buy-in</label>
-                <NumberField
-                  value={p.buyIn}
-                  symbol={symbol}
-                  onChange={v => updatePlayer(p.id, { buyIn: v })}
-                  ariaLabel={`${p.name || `Player ${idx + 1}`} buy-in`}
-                />
-                <label className="sm:hidden text-xs text-muted-foreground self-center">Cash-out</label>
-                <NumberField
-                  value={p.cashOut}
-                  symbol={symbol}
-                  onChange={v => updatePlayer(p.id, { cashOut: v })}
-                  ariaLabel={`${p.name || `Player ${idx + 1}`} cash-out`}
-                />
-              </div>
+              <NumberField
+                value={p.buyIn}
+                symbol={symbol}
+                caption="Buy-in"
+                onChange={v => updatePlayer(p.id, { buyIn: v })}
+                ariaLabel={`${p.name || `Player ${idx + 1}`} buy-in`}
+              />
+              <NumberField
+                value={p.cashOut}
+                symbol={symbol}
+                caption="Cash-out"
+                onChange={v => updatePlayer(p.id, { cashOut: v })}
+                ariaLabel={`${p.name || `Player ${idx + 1}`} cash-out`}
+              />
               <button
                 type="button"
                 onClick={() => removePlayer(p.id)}
                 disabled={players.length <= 2}
                 aria-label={`Remove ${p.name || `Player ${idx + 1}`}`}
-                className="justify-self-end sm:justify-self-center text-muted-foreground hover:text-destructive disabled:opacity-40 disabled:cursor-not-allowed h-11 w-11 rounded-md inline-flex items-center justify-center"
+                className="self-end text-muted-foreground hover:text-destructive disabled:opacity-40 disabled:cursor-not-allowed h-11 w-11 rounded-full inline-flex items-center justify-center"
               >
                 <Trash2 className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -141,67 +142,43 @@ export function PublicSettlementCalculator() {
           ))}
         </div>
 
-        <div className="flex flex-col sm:flex-row gap-2 mt-4">
-          <button
-            type="button"
-            onClick={addPlayer}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-[hsl(var(--gold)/0.3)] text-gold font-medium hover:bg-gold/10 transition-colors"
-          >
-            <Plus className="h-4 w-4" />
+        <div className="mt-7 flex flex-col gap-2.5 sm:flex-row-reverse sm:justify-end">
+          <Button type="button" size="lg" onClick={() => setSubmitted(true)}>Calculate settlements</Button>
+          <Button type="button" size="lg" variant="secondary" onClick={addPlayer}>
+            <Plus />
             Add player
-          </button>
-          <button
-            type="button"
-            onClick={() => setSubmitted(true)}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-gold text-background font-semibold shadow-[0_4px_18px_hsl(var(--gold)/0.4)] hover:bg-gold/90 transition-colors"
-          >
-            <CalculatorIcon className="h-4 w-4" />
-            Calculate settlements
-          </button>
+          </Button>
           {showResults && (
-            <button
-              type="button"
-              onClick={reset}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Reset
-            </button>
+            <Button type="button" size="lg" variant="ghost" className="text-muted-foreground" onClick={reset}>Reset</Button>
           )}
         </div>
       </div>
 
       {showResults && !summary && result.status === 'refused' && (
-        <div className="rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gold">
+        <p role="alert" className="font-medium text-warning">
           {describeRefusal(result.reason, symbol)}
-        </div>
+        </p>
       )}
 
       {showResults && summary && (
-        <div className="space-y-4">
-
-          <div className="rounded-2xl border border-[hsl(var(--gold)/0.18)] bg-card/40 p-5 sm:p-6">
-            <h2 className="text-lg font-semibold mb-1">Per-player profit</h2>
+        <div className="space-y-12">
+          <div>
+            <h2 className="font-display mb-1 text-2xl font-semibold">Per-player profit</h2>
             <p className="text-sm text-muted-foreground mb-4">
               Cash-out minus buy-in for each player.
             </p>
-            <div className="divide-y divide-[hsl(var(--gold)/0.12)]">
+            <div>
               {result.players
                 .slice()
                 .sort((a, b) => b.profit - a.profit)
                 .map(r => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between py-2.5 text-sm"
+                    className="flex items-center justify-between py-2.5"
                   >
                     <span className="font-medium">{r.name}</span>
                     <span
-                      className={
-                        r.profit > 0
-                          ? 'text-success font-semibold'
-                          : r.profit < 0
-                          ? 'text-rose-400 font-semibold'
-                          : 'text-muted-foreground'
-                      }
+                      className={cn('font-semibold tabular-nums', r.profit > 0 ? 'profit' : r.profit < 0 ? 'loss' : 'text-muted-foreground')}
                     >
                       {formatProfit(r.profit, symbol)}
                     </span>
@@ -210,35 +187,33 @@ export function PublicSettlementCalculator() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[hsl(var(--gold)/0.18)] bg-card/40 p-5 sm:p-6">
-            <h2 className="text-lg font-semibold mb-1">Settlements</h2>
+          <div>
+            <h2 className="font-display mb-1 text-2xl font-semibold">Settlements</h2>
             <p className="text-sm text-muted-foreground mb-1">
-              Buy-ins {formatCurrency(summary.totalBuyIn, symbol)} · Cash-outs{' '}
+              Buy-ins {formatCurrency(summary.totalBuyIn, symbol)}, cash-outs{' '}
               {formatCurrency(summary.totalCashOut, symbol)}
             </p>
             {result.status === 'refused' ? (
-              <div className="mt-3 rounded-lg border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gold">
+              <p role="alert" className="mt-3 font-medium text-warning">
                 {describeRefusal(result.reason, symbol)}
-              </div>
+              </p>
             ) : (
               <>
                 <p className="text-sm text-muted-foreground mb-4">
                   {result.transfers.length === 0
-                    ? 'Nothing to settle — everyone broke even.'
-                    : `${result.transfers.length} payment${
-                        result.transfers.length === 1 ? '' : 's'
-                      } settles the night.`}
+                    ? 'Nothing to settle, everyone broke even.'
+                    : `${result.transfers.length} ${result.transfers.length === 1 ? 'payment settles' : 'payments settle'} the night.`}
                 </p>
-                <ul className="space-y-2">
+                <ul>
                   {result.transfers.map((t, i) => (
                     <li
                       key={i}
-                      className="flex items-center gap-3 p-3 rounded-lg bg-background/60 border border-[hsl(var(--gold)/0.12)] text-sm"
+                      className="flex items-center min-h-[52px] gap-3"
                     >
                       <span className="font-medium">{t.fromName}</span>
-                      <ArrowRight className="h-4 w-4 text-gold flex-shrink-0" />
+                      <ArrowRight className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                       <span className="font-medium">{t.toName}</span>
-                      <span className="ml-auto font-mono text-gold font-semibold">
+                      <span className="ml-auto font-semibold tabular-nums">
                         {formatCurrency(t.amount, symbol)}
                       </span>
                     </li>
@@ -258,14 +233,18 @@ interface NumberFieldProps {
   symbol: string;
   onChange: (v: number) => void;
   ariaLabel: string;
+  /** Shown above the field on phones, which have no column headings. */
+  caption: string;
 }
 
-function NumberField({ value, symbol, onChange, ariaLabel }: NumberFieldProps) {
+function NumberField({ value, symbol, onChange, ariaLabel, caption }: NumberFieldProps) {
   const [text, setText] = useState(value === 0 ? '' : String(value));
 
   return (
-    <div className="relative">
-      <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-muted-foreground text-sm pointer-events-none">
+    <div>
+      <span aria-hidden="true" className="mb-1 block text-sm text-muted-foreground sm:hidden">{caption}</span>
+      <div className="relative">
+      <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
         {symbol}
       </span>
       <input
@@ -284,8 +263,9 @@ function NumberField({ value, symbol, onChange, ariaLabel }: NumberFieldProps) {
           setText(Number.isFinite(parsed) ? String(parsed) : '');
         }}
         placeholder="0"
-        className="min-h-[44px] w-full bg-background/80 border border-[hsl(var(--gold)/0.18)] focus:border-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 rounded-md pl-7 pr-2 py-2 text-base sm:text-sm text-right tabular-nums"
+        className="h-11 w-full rounded-xl bg-input py-2 pl-10 pr-3 text-right text-base font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       />
+      </div>
     </div>
   );
 }

@@ -19,11 +19,11 @@ export function OfflineBanner() {
   return (
     <div role="status" aria-live="polite">
       {offline && (
-        <p className="mx-auto mb-4 flex max-w-3xl items-start gap-2.5 rounded-xl border border-gold/35 bg-gold/[0.07] px-3.5 py-3 text-sm">
+        <p className="mx-auto mb-4 flex max-w-3xl items-start gap-2.5 rounded-[1.25rem] bg-[hsl(var(--ink))] px-4 py-3 text-sm text-[hsl(var(--on-ink))]">
           <WifiOff className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
           <span>
             <span className="font-semibold">You're offline.</span>{' '}
-            <span className="text-muted-foreground">You can keep reading what's on screen; new changes won't save until you reconnect.</span>
+            <span className="opacity-80">You can keep reading what's on screen; new changes won't save until you reconnect.</span>
           </span>
         </p>
       )}

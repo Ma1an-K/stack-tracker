@@ -2,12 +2,12 @@ import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { usePlayerClaims } from '@/hooks/usePlayerClaims';
 import { clearStale, useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
-import { useOpening } from '@/hooks/useOpening';
 import { PlayerList } from '@/components/players/PlayerList';
 import { ClaimRequestsCard } from '@/components/players/ClaimRequestsCard';
-import { PageHeader } from '@/components/common/PageHeader';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
 import { RefreshingDot } from '@/components/common/RefreshingDot';
-import { StartOrJoinCard } from '@/components/home/StartOrJoinCard';
+import { StartOrJoinPage } from '@/components/home/StartOrJoinCard';
 
 export function PlayersPage() {
   const { homegame, isOwner, user } = useAuthContext();
@@ -17,7 +17,6 @@ export function PlayersPage() {
     freshPlayers,
     loading
   );
-  const [opening] = useOpening(!isFirstLoad);
   const {
     pendingRequests,
     loading: claimsLoading,
@@ -28,7 +27,7 @@ export function PlayersPage() {
   } = usePlayerClaims(homegame?.id);
 
   // Deep links reach these tabs before a homegame exists; offer one instead.
-  if (!homegame) return <StartOrJoinCard />;
+  if (!homegame) return <StartOrJoinPage />;
 
   const handleApproveClaim = async (requestId: string, playerId: string, userId: string) => {
     const result = await approveClaim(requestId, playerId, userId);
@@ -56,13 +55,16 @@ export function PlayersPage() {
   const hasClaimed = players.some((p) => p.user_id === user?.id);
 
   return (
-    <div className="space-y-6" data-open={opening}>
-      <PageHeader
-        eyebrow={homegame?.name}
+    <GoldPage ready={!isFirstLoad}>
+      <GoldHeader
+        scene="players"
+        chips={players.filter((p) => p.is_active)}
         title="Players"
         subtitle={
-          hasClaimed || isFirstLoad
+          isFirstLoad
             ? undefined
+            : hasClaimed
+            ? `${players.filter((p) => p.is_active).length} active, ${players.length} in all`
             : 'Find your name and tap "This is me" so your results show up in My Stats.'
         }
         action={<RefreshingDot show={isRefreshing} />}
@@ -89,6 +91,6 @@ export function PlayersPage() {
         hasRequestedPlayer={hasRequestedPlayer}
         onChipSaved={refetchPlayers}
       />
-    </div>
+    </GoldPage>
   );
 }

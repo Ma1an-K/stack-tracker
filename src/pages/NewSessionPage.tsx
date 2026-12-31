@@ -6,13 +6,11 @@ import { countSessionsIn, useSessions } from '@/hooks/useSessions';
 import { useInstallNudge } from '@/contexts/InstallNudgeContext';
 import { SessionPaymentInput } from '@/types/database';
 import { SessionForm } from '@/components/sessions/SessionForm';
-import { LiveSessionCard } from '@/components/sessions/LiveSessionCard';
-import { Radio, NotebookPen, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/common/PageHeader';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
 import { clearStale } from '@/hooks/useStaleWhileLoading';
-import { EmptyState } from '@/components/common/EmptyState';
 
 export function NewSessionPage() {
   const navigate = useNavigate();
@@ -66,77 +64,62 @@ export function NewSessionPage() {
   };
 
   // Players load before the form renders, so chips don't pop in.
-  if (playersLoading && activePlayers.length === 0) return <PageSkeleton rows={3} />;
+  if (playersLoading && activePlayers.length === 0) return <GoldSkeleton title={fromLive ? 'Cash out' : 'New session'} height="h-56" />;
 
   if (activePlayers.length < 2) {
     return (
-      <div className="space-y-6">
-        <PageHeader eyebrow={homegame?.name} title="New session" />
-        <EmptyState
-          icon={Users}
+      <GoldPage>
+        <GoldHeader
+          scene="session-form-empty"
           title="Seat at least two players"
-          description="A session needs two or more active players in this homegame."
-          action={
-            isOwner ? (
-              <Button asChild>
-                <Link to="/players">Add players</Link>
-              </Button>
-            ) : (
-              <p className="text-sm text-muted-foreground">Ask the homegame owner to add players.</p>
-            )
+          subtitle={
+            isOwner
+              ? 'A session needs two or more active players in this homegame.'
+              : 'A session needs two or more active players. Ask the homegame owner to add them.'
           }
-        />
-      </div>
+        >
+          {isOwner && (
+            <Button asChild variant="ink" className="mt-5 h-[3.375rem] w-full text-base">
+              <Link to="/players">Add players</Link>
+            </Button>
+          )}
+        </GoldHeader>
+      </GoldPage>
     );
   }
 
+  // The strip for the running game is already at the top, so the choice is only offered without one.
+  const typeTabs = !fromLive && !liveSession && (
+    <div role="tablist" aria-label="Session type" className="-mx-2 mt-3 grid grid-cols-2">
+      <Link
+        to="/live-session"
+        role="tab"
+        aria-selected="false"
+        className="pressable flex h-11 items-center justify-center rounded-full text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        Playing now
+      </Link>
+      <span
+        role="tab"
+        aria-selected="true"
+        className="flex h-11 items-center justify-center rounded-full bg-[hsl(var(--ink))] text-sm font-semibold text-[hsl(var(--on-ink))]"
+      >
+        Game finished
+      </span>
+    </div>
+  );
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow={homegame?.name}
-        title={fromLive ? 'Cash out' : 'New session'}
-        subtitle={
-          fromLive
-            ? 'Buy-ins, early cash-outs and payments are carried over. Enter the remaining cash-outs, then log it.'
-            : undefined
-        }
-      />
-
-      {!fromLive &&
-        (liveSession ? (
-          <LiveSessionCard />
-        ) : (
-          <div role="tablist" aria-label="Session type" className="grid grid-cols-2 gap-1 rounded-xl border border-border/60 bg-muted p-1">
-            <Link
-              to="/live-session"
-              role="tab"
-              aria-selected="false"
-              className="pressable flex min-h-[52px] items-center justify-center gap-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <Radio className="h-4 w-4 text-gold" aria-hidden="true" />
-              <span className="text-left leading-tight">
-                Live game
-                <span className="block text-[0.6875rem] font-normal">Playing now</span>
-              </span>
-            </Link>
-            <span
-              role="tab"
-              aria-selected="true"
-              className="flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-secondary text-sm font-semibold text-gold shadow-[inset_0_1px_0_hsl(40_70%_75%/0.08),0_2px_8px_-4px_hsl(0_0%_0%/0.8)]"
-            >
-              <NotebookPen className="h-4 w-4" aria-hidden="true" />
-              <span className="text-left leading-tight">
-                Log result
-                <span className="block text-[0.6875rem] font-normal text-muted-foreground">Game finished</span>
-              </span>
-            </span>
-          </div>
-        ))}
-
+    <GoldPage>
       <SessionForm
         key={fromLive ? liveSession?.id : seatAll ? 'seat-all' : 'blank'}
         players={activePlayers}
         currency={currency}
+        top={{
+          title: fromLive ? 'Cash out' : 'New session',
+          subtitle: fromLive ? 'Buy-ins, early cash-outs and payments are carried over.' : undefined,
+          extra: typeTabs,
+        }}
         onSubmit={handleSubmit}
         onAddPlayer={isOwner ? addPlayerFresh : undefined}
         initialPlayers={
@@ -149,6 +132,6 @@ export function NewSessionPage() {
         initialPayments={fromLive ? liveSession?.payments ?? [] : undefined}
         initialNotes={fromLive ? liveSession?.notes ?? undefined : undefined}
       />
-    </div>
+    </GoldPage>
   );
 }

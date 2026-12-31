@@ -1,15 +1,18 @@
 import { SidepotCalculator } from '@/components/calculator/SidepotCalculator';
-import { PageHeader } from '@/components/common/PageHeader';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
 
 export function CalculatorPage() {
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Tools"
+    <GoldPage>
+      <GoldHeader
+        scene="calculator"
         title="Sidepot calculator"
-        subtitle="Work out sidepots and winners for multi-way all-ins, including multiple runouts."
+        subtitle="Who wins what when several players are all in, over one runout or more."
       />
-      <SidepotCalculator />
-    </div>
+      <div className="row-in pt-5">
+        <SidepotCalculator />
+      </div>
+    </GoldPage>
   );
 }

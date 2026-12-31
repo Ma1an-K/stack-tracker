@@ -91,7 +91,7 @@ export function AddPlayerDialog({
               <button
                 key={p.id}
                 type="button"
-                className="pressable inline-flex h-11 items-center gap-1.5 rounded-full border border-border/80 bg-secondary/70 px-4 text-sm font-medium hover:border-gold/40 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="pressable inline-flex h-11 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-medium transition-colors hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 onClick={() => seat(p.id)}
               >
                 <PlayerChip id={p.id} name={p.name} size={30} className="-ml-2.5" />

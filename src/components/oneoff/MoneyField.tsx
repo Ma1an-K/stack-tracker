@@ -38,7 +38,7 @@ export function MoneyField({ value, currency, label, onCommit, allowEmpty = fals
   };
 
   return (
-    <span className={cn('inline-flex h-11 items-center gap-1 rounded-lg border border-border/70 bg-secondary/40 px-2 focus-within:border-gold/50', className)}>
+    <span className={cn('inline-flex h-11 items-center gap-1 rounded-xl bg-input px-3 focus-within:ring-2 focus-within:ring-ring', className)}>
       <span aria-hidden="true" className="text-sm text-muted-foreground">{currency}</span>
       <Input
         type="number"

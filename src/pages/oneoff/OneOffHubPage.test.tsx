@@ -68,12 +68,12 @@ beforeEach(() => {
 });
 
 describe('OneOffHubPage', () => {
-  it('with a game in progress shows Resume and disables both start buttons', () => {
+  it('with a game in progress shows Resume in place of the start buttons', () => {
     game = liveGame;
     renderHub();
     expect(screen.getByRole('link', { name: /resume/i })).toHaveAttribute('href', '/one-off/live');
-    expect(screen.getByRole('button', { name: /start live game/i })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /enter final totals/i })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /start live game/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /enter final totals/i })).not.toBeInTheDocument();
   });
 
   it('resumes a totals game on the settle screen', () => {

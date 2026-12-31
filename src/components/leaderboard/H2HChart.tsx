@@ -1,7 +1,5 @@
 import { useMemo } from 'react';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { Card, CardContent } from '@/components/ui/card';
-import { TrendingUp } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 import { formatProfit } from '@/lib/settlement/format';
 
@@ -53,13 +51,9 @@ export function H2HChart({ results, myName, opponentName, currency }: H2HChartPr
   const summary = `Cumulative profit in sessions you both played, over ${chartData.length} dates: ${myName} ${formatProfit(Number(last[myName]), currency)}, ${opponentName} ${formatProfit(Number(last[opponentName]), currency)}.`;
 
   return (
-    <Card>
-      <CardContent className="p-4 sm:p-5">
-        <div className="mb-3 flex items-center gap-2">
-          <TrendingUp className="h-4 w-4 text-gold" aria-hidden="true" />
-          <span className="section-header">Cumulative P&L</span>
-        </div>
-        <div className="mb-3 flex items-center gap-4 text-xs" aria-hidden="true">
+    <section>
+        <h3 className="section-header mb-2">Running total</h3>
+        <div className="mb-3 flex items-center gap-4 text-sm" aria-hidden="true">
           <div className="flex items-center gap-1.5">
             <div className="h-0.5 w-4 rounded-full" style={{ backgroundColor: 'hsl(var(--gold))' }} />
             <span className="text-muted-foreground truncate max-w-[120px]" title={myName}>{myName}</span>
@@ -90,7 +84,7 @@ export function H2HChart({ results, myName, opponentName, currency }: H2HChartPr
             <Tooltip
               contentStyle={{
                 backgroundColor: 'hsl(var(--popover))',
-                border: '1px solid hsl(var(--border))',
+                border: 0,
                 borderRadius: 12,
                 fontSize: 12,
               }}
@@ -118,7 +112,6 @@ export function H2HChart({ results, myName, opponentName, currency }: H2HChartPr
           </LineChart>
         </ResponsiveContainer>
         </div>
-      </CardContent>
-    </Card>
+      </section>
   );
 }

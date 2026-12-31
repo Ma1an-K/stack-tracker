@@ -97,9 +97,8 @@ export function StartGameDialog({ mode, onOpenChange }: StartGameDialogProps) {
             ))}
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               size="sm"
-              className="border-dashed"
               disabled={names.length >= 50}
               onClick={() => setNames(prev => [...prev, ''])}
             >

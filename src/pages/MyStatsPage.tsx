@@ -1,25 +1,21 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { EditableChip } from '@/components/players/ChipPicker';
+import { at } from '@/lib/gold/at';
 import { PlayerChip } from '@/components/players/PlayerChip';
 import { Link } from 'react-router-dom';
 import { useOpening } from '@/hooks/useOpening';
-import { CountUp } from '@/components/motion/CountUp';
 import { useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
-import { PageHeader } from '@/components/common/PageHeader';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
-import { EmptyState } from '@/components/common/EmptyState';
+import { GoldLedge } from '@/components/gold/GoldLedge';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
+import { StatsHero } from '@/components/stats/StatsHero';
+import { RowText } from '@/components/home/HomeHero';
+import { formatHeadline } from '@/lib/gold/money';
 import { RefreshingDot } from '@/components/common/RefreshingDot';
 import { cn } from '@/lib/utils';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { usePersonalStats, HomegameStats, RecentSession } from '@/hooks/usePersonalStats';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Loader2, TrendingUp, TrendingDown, Trophy, Calendar, ArrowRight,
-  Users, Flame, Target, Wallet, Award, CheckCircle2, Circle,
-  Activity, BarChart2, Zap, ShieldOff,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle } from 'lucide-react';
 import { formatProfit, formatCurrency } from '@/lib/settlement/format';
 import { format, parseISO, formatDistanceToNow } from 'date-fns';
 import { PlayerBadges } from '@/components/badges/PlayerBadges';
@@ -53,11 +49,13 @@ export function MyStatsPage() {
 
   const [opening] = useOpening(!isFirstLoad);
 
-  if (isFirstLoad) return <PageSkeleton rows={3} hero />;
+  if (isFirstLoad) return <GoldSkeleton title="My stats" height="h-64" />;
 
   const hasClaimedPlayers = homegameStats.length > 0;
   const currencies = new Set(homegames.map((h) => h.currency || '$'));
   const cur = currencies.size === 1 ? [...currencies][0] : '';
+  // Your chip runs along the line: the one from the homegame that's open, if you play in it.
+  const me = (homegameStats.find((h) => h.homegame.id === homegame?.id) ?? homegameStats[0])?.player;
   const claimsReady = !claimsLoading && !playersLoading;
   const pendingRequest = claimsReady
     ? myRequests.find((r) => r.status === 'pending' && players.some((p) => p.id === r.player_id))
@@ -65,172 +63,100 @@ export function MyStatsPage() {
   const pendingPlayerName = pendingRequest ? players.find((p) => p.id === pendingRequest.player_id)?.name : undefined;
 
   return (
-    <div className="space-y-6" data-open={opening}>
-      <PageHeader eyebrow={profile?.username ? `${profile.username}#${profile.discriminator}` : 'You'} title="My stats" action={<RefreshingDot show={isRefreshing} />} />
-
-      {homegame && !isOwner && !hasClaimedPlayers && claimsReady && !tourOpen && tips.shouldShow('mystats-member') && (
-        <Tip onDismiss={() => tips.markSeen('mystats-member')}>
-          {pendingRequest
-            ? 'Your results show here once your host confirms your name.'
-            : 'Claim your player: find your name in Players and tap “This is me”.'}
-        </Tip>
-      )}
-
+    <div className="px-1.5 md:px-0" data-open={opening}>
       {!hasClaimedPlayers ? (
-        <EmptyState
-          icon={Users}
-          title={pendingRequest ? 'Waiting for your host' : 'Claim your player first'}
-          description={
-            pendingRequest
-              ? `You asked to be ${pendingPlayerName ?? 'a player'}. Your results show up here once the owner approves it.`
-              : 'Find your name in Players and tap “This is me”. Once the owner approves it, your results show up here.'
-          }
-          action={
-            <Button asChild>
+        <>
+          <header className="on-gold">
+            <h1 className="sr-only">My stats</h1>
+            <h2 className="gold-in font-display text-[1.9rem] leading-tight">{pendingRequest ? 'Waiting for your host' : 'Claim your player first'}</h2>
+            <p className="gold-in mt-1.5" style={at(1)}>
+              {pendingRequest
+                ? `You asked to be ${pendingPlayerName ?? 'a player'}. Your results show up here once the owner approves it.`
+                : 'Find your name in Players and tap “This is me”. Once the owner approves it, your results show up here.'}
+            </p>
+            <Button asChild variant="ink" className="gold-in mt-5 h-[3.375rem] w-full text-base" style={at(2)}>
               <Link to="/players">Go to Players</Link>
             </Button>
-          }
-        />
+          </header>
+          <GoldLedge scene="stats-none" className="mb-5 h-6" />
+          {homegame && !isOwner && claimsReady && !tourOpen && tips.shouldShow('mystats-member') && (
+            <Tip onDismiss={() => tips.markSeen('mystats-member')}>
+              {pendingRequest
+                ? 'Your results show here once your host confirms your name.'
+                : 'Claim your player: find your name in Players and tap “This is me”.'}
+            </Tip>
+          )}
+        </>
       ) : (
         <>
-          {/* Hero Card */}
+          <h1 className="sr-only">My stats</h1>
+          {overallStats ? (
+            <StatsHero history={allSessionHistory} total={overallStats.totalProfit} sessions={overallStats.sessionsPlayed} currency={cur} me={me} opening={!!opening} />
+          ) : (
+            <GoldLedge scene="stats-none" className="h-6" />
+          )}
+
           {overallStats && (
-            <Card className="relative w-full overflow-hidden">
-              <div aria-hidden="true" className="gold-hairline absolute inset-x-6 top-0 h-px" />
-              <div className="p-5 sm:p-6">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="section-header">Lifetime profit</span>
-                  <Badge variant="outline" className="tabular-nums">
-                    {overallStats.sessionsPlayed} sessions
-                  </Badge>
-                </div>
-                <div className={`font-display text-[3.25rem] font-semibold leading-none tabular-nums ${overallStats.totalProfit >= 0 ? 'profit' : 'loss'}`}>
-                  <CountUp value={overallStats.totalProfit} from={opening ? 0 : undefined} duration={750} format={(v) => formatProfit(v, cur)} />
-                </div>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {overallStats.totalProfit >= 0 ? 'You\'re up. Nicely played.' : 'Keep grinding.'}
-                </p>
+            <dl className="row-in pt-6" style={at(1)}>
+              <div className="grid grid-cols-[minmax(30%,max-content)_minmax(30%,max-content)_1fr] gap-4">
+                <Figure label="Average" value={formatHeadline(overallStats.avgProfit, cur, true)} good={overallStats.avgProfit >= 0} big />
+                <Figure label="Best win" value={formatHeadline(overallStats.biggestWin, cur, true)} good big />
+                <Figure label="Win rate" value={`${Math.round(overallStats.winRate)}%`} big />
               </div>
-              <CardContent className="pt-4 space-y-4">
-                {/* Quick stats row */}
-                <div className="flex gap-4 overflow-x-auto">
-                  <StatPill icon={<Target className="h-4 w-4" />} label="Avg/Session" value={formatProfit(overallStats.avgProfit, cur)} positive={overallStats.avgProfit >= 0} />
-                  <StatPill icon={<Flame className="h-4 w-4" />} label="Best Win" value={formatProfit(overallStats.biggestWin, cur)} positive />
-                  <StatPill icon={<Wallet className="h-4 w-4" />} label="Buy-ins" value={formatCurrency(overallStats.totalBuyIn, cur)} />
-                </div>
-
-                {/* Analytics row */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 border-t border-border/40 pt-4">
-                  <AnalyticTile label="Win Rate" value={`${Math.round(overallStats.winRate)}%`} icon={<Activity className="h-3.5 w-3.5" />} positive={overallStats.winRate >= 50} />
-                  <AnalyticTile label="Std Dev" value={formatCurrency(Math.round(overallStats.stdDev), cur)} icon={<BarChart2 className="h-3.5 w-3.5" />} />
-                  <AnalyticTile label="Best Streak" value={`${overallStats.longestWinStreak}W`} icon={<Zap className="h-3.5 w-3.5" />} positive />
-                  <AnalyticTile label="Worst Streak" value={`${overallStats.longestLossStreak}L`} icon={<ShieldOff className="h-3.5 w-3.5" />} negative />
-                </div>
-              </CardContent>
-            </Card>
+              <div className="mt-5 grid grid-cols-[repeat(3,minmax(22%,max-content))_1fr] gap-2">
+                <Figure label="Bought in" value={formatHeadline(overallStats.totalBuyIn, cur)} />
+                <Figure label="Std dev" value={formatHeadline(Math.round(overallStats.stdDev), cur)} />
+                <Figure label="Best run" value={`${overallStats.longestWinStreak}W`} />
+                <Figure label="Worst run" value={`${overallStats.longestLossStreak}L`} />
+              </div>
+            </dl>
           )}
 
-          {/* Running Profit Chart */}
-          {allSessionHistory.length >= 2 && (
-            <Card>
-              <CardHeader className="pb-2">
-                <div className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-primary" />
-                  <span className="section-header">Profit Over Time</span>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0 px-2">
-                <ProfitChart data={allSessionHistory} />
-              </CardContent>
-            </Card>
-          )}
-
-          {/* Recent Sessions */}
           {recentSessions.length > 0 && (
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="h-4 w-4 text-primary" />
-                    <span className="section-header">Recent Sessions</span>
-                  </div>
-                  <span className="text-xs text-muted-foreground">Last {recentSessions.length}</span>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <div className="space-y-2">
-                  {recentSessions.map((session, index) => (
-                    <SessionRow key={`${session.id}-${session.date}-${index}`} session={session} />
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+            <section aria-labelledby="recent-title">
+              <h2 id="recent-title" className="rows-title row-in !pt-7" style={at(2)}>Recent sessions</h2>
+              {recentSessions.map((session, i) => (
+                <SessionRow key={`${session.id}-${session.date}-${i}`} session={session} place={Math.min(i, 7) + 3} />
+              ))}
+            </section>
           )}
 
-          {/* Per Homegame Stats */}
-          {homegameStats.length > 0 && (
-            <div className="space-y-4">
-              <h2 className="section-header px-1">By homegame</h2>
-              {homegameStats.map((hgStats) => (
-                <HomegameStatsCard key={hgStats.homegame.id} stats={hgStats} userId={profile?.id} />
-              ))}
-            </div>
-          )}
+          <section aria-labelledby="homegames-title">
+            <h2 id="homegames-title" className="rows-title !pt-7">By homegame</h2>
+            {homegameStats.map((hgStats) => (
+              <HomegameStatsCard key={hgStats.homegame.id} stats={hgStats} userId={profile?.id} />
+            ))}
+          </section>
+          <RefreshingDot show={isRefreshing} />
         </>
       )}
     </div>
   );
 }
 
-function StatPill({ icon, label, value, positive, negative }: {
-  icon: React.ReactNode; label: string; value: string; positive?: boolean; negative?: boolean;
-}) {
+
+function Figure({ label, value, good, big }: { label: string; value: string; good?: boolean; big?: boolean }) {
   return (
-    <div className="flex items-center gap-3 min-w-0 flex-1">
-      <div className="p-2 rounded-full bg-gold/10 flex-shrink-0 text-gold">{icon}</div>
-      <div className="min-w-0">
-        <p className="text-xs text-muted-foreground whitespace-nowrap">{label}</p>
-        <p className={`text-sm font-semibold tabular-nums ${positive ? 'profit' : negative ? 'loss' : ''}`}>{value}</p>
-      </div>
+    <div className="min-w-0">
+      <dt className="truncate text-sm text-muted-foreground">{label}</dt>
+      <dd className={cn('whitespace-nowrap font-semibold tabular-nums', big && 'text-lg', good === true && 'profit', good === false && 'loss')}>{value}</dd>
     </div>
   );
 }
 
-function AnalyticTile({ label, value, icon, positive, negative }: {
-  label: string; value: string; icon: React.ReactNode; positive?: boolean; negative?: boolean;
-}) {
+function SessionRow({ session, place }: { session: RecentSession; place: number }) {
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border/50 bg-muted/40 px-3 py-2.5">
-      <div className="flex items-center gap-1.5 text-muted-foreground">
-        {icon}
-        <span className="text-[0.6875rem] uppercase tracking-[0.1em] font-medium">{label}</span>
-      </div>
-      <p className={`text-base font-bold tabular-nums ${positive ? 'profit' : negative ? 'loss' : ''}`}>{value}</p>
-    </div>
-  );
-}
-
-function SessionRow({ session }: { session: RecentSession }) {
-  const isWin = session.profit >= 0;
-  return (
-    <div className="flex items-center gap-3 rounded-xl bg-muted/40 p-3">
-      <div className={`flex-shrink-0 w-1 h-10 rounded-full ${isWin ? 'bg-success' : 'bg-destructive'}`} />
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium truncate">{session.homegameName}</p>
-        <p className="text-xs text-muted-foreground">
-          {formatDistanceToNow(parseISO(session.date), { addSuffix: true })}
-          <span className="mx-1.5">·</span>
-          {format(parseISO(session.date), 'MMM d')}
-        </p>
-      </div>
-      <div className="hidden sm:flex items-center gap-1.5 text-xs text-muted-foreground">
+    <div className="row-plain row-in" style={at(place)}>
+      <RowText
+        title={session.homegameName}
+        detail={`${format(parseISO(session.date), 'MMM d')}, ${formatDistanceToNow(parseISO(session.date), { addSuffix: true })}`}
+      />
+      <span className="hidden items-center gap-1.5 text-sm text-muted-foreground sm:flex">
         <span className="tabular-nums">{formatCurrency(session.buyIn, session.currency)}</span>
-        <ArrowRight className="h-3 w-3" />
+        <ArrowRight className="h-3 w-3" aria-hidden="true" />
         <span className="tabular-nums">{formatCurrency(session.cashOut, session.currency)}</span>
-      </div>
-      <div className={`text-right ${isWin ? 'profit' : 'loss'}`}>
-        <p className="text-sm font-semibold tabular-nums">{formatProfit(session.profit, session.currency)}</p>
-      </div>
+      </span>
+      <span className={cn('font-semibold tabular-nums', session.profit >= 0 ? 'profit' : 'loss')}>{formatProfit(session.profit, session.currency)}</span>
     </div>
   );
 }
@@ -261,78 +187,61 @@ function HomegameStatsCard({ stats, userId }: { stats: HomegameStats; userId?: s
     `${s.from.id}_${s.to.id}_${Math.round(s.amount)}`;
 
   return (
-    <Card>
-      <CardHeader className="pb-3">
+    <article className="space-y-4 pb-6 pt-2">
+      <div>
         <div className="flex items-center justify-between">
-          <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-3.5">
             <EditableChip id={player.id} name={player.name} mine size={44} />
             <div className="min-w-0">
               <span className="font-semibold">{homegame.name}</span>
-              <p className="text-xs text-muted-foreground mt-0.5">Playing as {player.name}</p>
+              <p className="text-sm text-muted-foreground">Playing as {player.name}</p>
             </div>
           </div>
           <div className="text-right">
-            <p className={`font-display text-[1.6rem] leading-none font-semibold tabular-nums ${isPositive ? 'profit' : 'loss'}`}>
+            <p className={cn('font-semibold tabular-nums', isPositive ? 'profit' : 'loss')}>
               {formatProfit(playerStats.totalProfit, homegame.currency)}
             </p>
-            <p className="text-xs text-muted-foreground">{playerStats.sessionsPlayed} sessions</p>
+            <p className="text-sm text-muted-foreground">{playerStats.sessionsPlayed} sessions</p>
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="space-y-4 pt-0">
+      </div>
 
-        {/* Quick stats */}
-        <div className="flex items-center justify-between text-sm">
-          <div className="flex items-center gap-4">
-            <div>
-              <span className="text-muted-foreground">Avg: </span>
-              <span className={`font-medium tabular-nums ${playerStats.avgProfit >= 0 ? 'profit' : 'loss'}`}>
-                {formatProfit(playerStats.avgProfit, homegame.currency)}
-              </span>
-            </div>
-            <div>
-              <span className="text-muted-foreground">Best: </span>
-              <span className="font-medium tabular-nums profit">
-                {formatProfit(playerStats.biggestWin, homegame.currency)}
-              </span>
-            </div>
+        <dl className="space-y-3">
+          <div className="grid grid-cols-[repeat(3,minmax(22%,max-content))_1fr] gap-2">
+            <Figure label="Average" value={formatHeadline(Math.round(playerStats.avgProfit), homegame.currency, true)} good={playerStats.avgProfit >= 0} />
+            <Figure label="Best win" value={formatHeadline(Math.round(playerStats.biggestWin), homegame.currency, true)} good />
+            {playerStats.sessionsPlayed >= 2 && <Figure label="Win rate" value={`${Math.round(playerStats.winRate)}%`} />}
+            {playerStats.sessionsPlayed >= 2 && <Figure label="Std dev" value={formatHeadline(Math.round(playerStats.stdDev), homegame.currency)} />}
           </div>
-        </div>
-
-        {/* Analytics grid */}
-        {playerStats.sessionsPlayed >= 2 && (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <AnalyticTile label="Win Rate" value={`${Math.round(playerStats.winRate)}%`} icon={<Activity className="h-3.5 w-3.5" />} positive={playerStats.winRate >= 50} />
-            <AnalyticTile label="Std Dev" value={formatCurrency(Math.round(playerStats.stdDev), homegame.currency)} icon={<BarChart2 className="h-3.5 w-3.5" />} />
-            <AnalyticTile label="Best Streak" value={`${playerStats.longestWinStreak}W`} icon={<Zap className="h-3.5 w-3.5" />} positive />
-            <AnalyticTile label="Worst Streak" value={`${playerStats.longestLossStreak}L`} icon={<ShieldOff className="h-3.5 w-3.5" />} negative />
-          </div>
-        )}
+          {playerStats.sessionsPlayed >= 2 && (
+            <div className="grid grid-cols-[repeat(3,minmax(22%,max-content))_1fr] gap-2">
+              <Figure label="Best run" value={`${playerStats.longestWinStreak}W`} />
+              <Figure label="Worst run" value={`${playerStats.longestLossStreak}L`} />
+            </div>
+          )}
+        </dl>
 
         {/* Mini profit chart */}
         {sessionHistory.length >= 2 && (
-          <div className="border-t border-border/40 pt-3 -mx-1">
+          <div className="-mx-1">
             <ProfitChart data={sessionHistory} currency={homegame.currency} height={100} />
           </div>
         )}
 
         {/* Badges */}
         {badges && badges.length > 0 && (
-          <div className="border-t border-border/40 pt-3">
-            <div className="flex items-center gap-2 mb-2">
-              <Award className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
-              <p className="text-xs font-medium text-muted-foreground">Badges</p>
-            </div>
+          <div>
+            <p className="mb-2 text-sm text-muted-foreground">Badges</p>
             <PlayerBadges badges={badges} currency={homegame.currency} size="md" />
           </div>
         )}
 
         {/* Settlements with transfer tracking */}
         {pendingSettlements.length > 0 && (
-          <div className="border-t border-border/40 pt-3">
+          <div>
             <div className="mb-2 flex items-baseline justify-between gap-2">
-              <p className="section-header">Settle up</p>
-              <p className="text-[0.6875rem] text-muted-foreground">Ticks are saved on this device only</p>
+              <p className="font-semibold">Settle up</p>
+              <p className="text-xs text-muted-foreground">Ticks are saved on this device only</p>
             </div>
             <div className="space-y-2">
               {pendingSettlements.map((settlement, idx) => {
@@ -343,8 +252,8 @@ function HomegameStatsCard({ stats, userId }: { stats: HomegameStats; userId?: s
                   <div
                     key={idx}
                     className={cn(
-                      'flex min-h-[56px] items-center justify-between gap-2 rounded-xl border px-3 py-2 text-sm transition-[opacity,background-color]',
-                      done ? 'border-border/40 bg-muted/30 opacity-60' : isOwing ? 'border-destructive/25 bg-destructive/[0.06]' : 'border-success/25 bg-success/[0.06]'
+                      'flex min-h-[56px] items-center justify-between gap-2 text-sm transition-opacity',
+                      done && 'opacity-60'
                     )}
                   >
                     <PlayerChip id={isOwing ? settlement.to.id : settlement.from.id} name={isOwing ? settlement.to.name : settlement.from.name} size={32} className={cn(done && 'grayscale')} />
@@ -377,7 +286,6 @@ function HomegameStatsCard({ stats, userId }: { stats: HomegameStats; userId?: s
             </div>
           </div>
         )}
-      </CardContent>
-    </Card>
+    </article>
   );
 }

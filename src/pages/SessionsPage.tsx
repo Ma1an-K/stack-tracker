@@ -1,26 +1,26 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { usePlayers } from '@/hooks/usePlayers';
 import { useSessions } from '@/hooks/useSessions';
-import { useOpening } from '@/hooks/useOpening';
 import { useStaleWhileLoading } from '@/hooks/useStaleWhileLoading';
 import { SessionCard } from '@/components/sessions/SessionCard';
 import { SessionForm } from '@/components/sessions/SessionForm';
-import { LiveSessionCard } from '@/components/sessions/LiveSessionCard';
+import { PotSkyline } from '@/components/sessions/PotSkyline';
 import { useLiveSession } from '@/contexts/LiveSessionContext';
 import { SessionWithPlayers } from '@/types/database';
-import { CalendarDays, Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { PageHeader } from '@/components/common/PageHeader';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
-import { EmptyState } from '@/components/common/EmptyState';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
+import { at } from '@/lib/gold/at';
+import { formatHeadline } from '@/lib/gold/money';
 import { RefreshingDot } from '@/components/common/RefreshingDot';
-import { StartOrJoinCard } from '@/components/home/StartOrJoinCard';
+import { StartOrJoinPage } from '@/components/home/StartOrJoinCard';
 
-/** Cards dealt onto the page as it opens: about a screenful. */
-const DEALT = 9;
+/** Too few nights make a poor skyline. */
+const FOR_A_SKYLINE = 3;
 
 export function SessionsPage() {
   const { homegame, isOwner } = useAuthContext();
@@ -32,7 +32,6 @@ export function SessionsPage() {
     liveSessions,
     loading
   );
-  const [opening] = useOpening(!isFirstLoad);
   const [editingSession, setEditingSession] = useState<SessionWithPlayers | null>(null);
   const { liveSession } = useLiveSession();
 
@@ -43,69 +42,64 @@ export function SessionsPage() {
   const expandId = navState?.expandSessionId;
 
   // Deep links reach these tabs before a homegame exists; offer one instead.
-  if (!homegame) return <StartOrJoinCard />;
-  if (isFirstLoad) return <PageSkeleton rows={5} />;
+  if (!homegame) return <StartOrJoinPage />;
+  if (isFirstLoad) return <GoldSkeleton title="Sessions" height="h-52" />;
+
+  const currency = homegame.currency || '$';
+  const played = sessions.reduce((sum, x) => sum + x.session_players.reduce((t, sp) => t + Number(sp.buy_in), 0), 0);
 
   return (
-    <div className="space-y-6" data-open={opening}>
-      <PageHeader
-        eyebrow={homegame?.name}
-        title="Sessions"
-        subtitle={
-          <span className="flex items-center gap-3">
-            <span className="tabular-nums">{sessions.length} logged</span>
-            <RefreshingDot show={isRefreshing} />
-          </span>
-        }
-      />
-
-      {liveSession && (
-        <section className="space-y-2">
-          <h2 className="section-header px-1">In progress</h2>
-          <LiveSessionCard />
-        </section>
-      )}
-
+    <GoldPage>
       {sessions.length === 0 ? (
-        <EmptyState
-          icon={CalendarDays}
-          title="No sessions yet"
-          description="Start a live game to track buy-ins as you play, or log a game that's already finished."
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <Button asChild>
-                <Link to="/live-session">Start live game</Link>
-              </Button>
-              <Button asChild variant="secondary">
-                <Link to="/new-session">
-                  <Plus /> Log a result
-                </Link>
-              </Button>
-            </div>
-          }
-        />
+        <GoldHeader scene="sessions-none" title="No sessions yet" subtitle="Start a live game to track buy-ins as you play, or log one that's already finished.">
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <Button asChild variant="ink" className="h-[3.375rem] px-3 text-base">
+              <Link to="/live-session">{liveSession ? 'Back to the table' : 'Start live game'}</Link>
+            </Button>
+            <Button asChild variant="inkQuiet" className="h-[3.375rem] px-3 text-base">
+              <Link to="/new-session">Log a result</Link>
+            </Button>
+          </div>
+        </GoldHeader>
       ) : (
-        <div className="space-y-3">
-          {sessions.map((session, i) => (
-            <div
-              key={session.id}
-              className={i < DEALT ? 'open-card' : undefined}
-              style={i < DEALT ? ({ '--d': `${i * 55}ms`, '--z': DEALT - i } as CSSProperties) : undefined}
-            >
-              <SessionCard
-                session={session}
-                currency={homegame?.currency || '$'}
-                homegameName={homegame?.name}
-                defaultExpanded={expandLatest && (expandId ? session.id === expandId : i === 0)}
-                // Only owners and admins may change a logged session (RLS on `sessions`).
-                onEdit={isOwner ? () => setEditingSession(session) : undefined}
-                onDelete={isOwner ? () => deleteSession(session.id) : undefined}
-                onMarkSettled={isOwner ? (settled) => markSettled(session.id, settled) : undefined}
-                actionsDisabled={isRefreshing}
-              />
-            </div>
-          ))}
-        </div>
+        <>
+          {sessions.length >= FOR_A_SKYLINE ? (
+            <>
+              <header className="on-gold">
+                <div className="gold-in flex min-h-[2.75rem] items-center justify-between gap-3">
+                  <h1 className="page-title">Sessions</h1>
+                  <RefreshingDot show={isRefreshing} />
+                </div>
+                <p className="gold-in mt-1" style={at(1)}>{sessions.length} nights, {formatHeadline(Math.round(played), currency)} put in</p>
+              </header>
+              <PotSkyline sessions={sessions} currency={currency} />
+            </>
+          ) : (
+            <GoldHeader
+              scene="sessions-few"
+              title="Sessions"
+              subtitle={`${sessions.length} ${sessions.length === 1 ? 'night' : 'nights'}, ${formatHeadline(Math.round(played), currency)} put in`}
+              action={<RefreshingDot show={isRefreshing} />}
+            />
+          )}
+          <div className="pt-3">
+            {sessions.map((session, i) => (
+              <div key={session.id} className="row-in" style={at(Math.min(i, 9))}>
+                <SessionCard
+                  session={session}
+                  currency={currency}
+                  homegameName={homegame.name}
+                  defaultExpanded={expandLatest && (expandId ? session.id === expandId : i === 0)}
+                  // Only owners and admins may change a logged session (RLS on `sessions`).
+                  onEdit={isOwner ? () => setEditingSession(session) : undefined}
+                  onDelete={isOwner ? () => deleteSession(session.id) : undefined}
+                  onMarkSettled={isOwner ? (settled) => markSettled(session.id, settled) : undefined}
+                  actionsDisabled={isRefreshing}
+                />
+              </div>
+            ))}
+          </div>
+        </>
       )}
 
       <Dialog open={!!editingSession} onOpenChange={() => setEditingSession(null)}>
@@ -116,7 +110,7 @@ export function SessionsPage() {
           {editingSession && (
             <SessionForm
               players={players}
-              currency={homegame?.currency || '$'}
+              currency={currency}
               existingSession={editingSession}
               onSubmit={(date, playerData, notes, payments) =>
                 updateSession(editingSession.id, date, playerData, notes, payments)
@@ -126,6 +120,6 @@ export function SessionsPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </GoldPage>
   );
 }

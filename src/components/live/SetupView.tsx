@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { formatCurrency } from '@/lib/settlement/format';
+import { BigMoney } from '@/components/gold/BigMoney';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
+import { at } from '@/lib/gold/at';
+import { formatHeadline } from '@/lib/gold/money';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,11 +23,13 @@ export function SetupView({
   players,
   onStart,
   initialSelected,
+  currency = '$',
 }: {
   players: RosterPlayer[];
   onStart: (p: { player_id: string; buy_in: number }[], defaultBuyIn: number) => Promise<unknown>;
   /** Player ids seated when the view opens (e.g. everyone, from host setup). */
   initialSelected?: string[];
+  currency?: string;
 }) {
   const isMobile = useIsMobile();
   const [defaultBuyIn, setDefaultBuyIn] = useState('50');
@@ -48,8 +54,22 @@ export function SetupView({
   const allOn = selected.length === players.length && players.length > 0;
 
   return (
-    <div className="space-y-5">
-      <section className="surface space-y-3 p-4 sm:p-5">
+    <GoldPage>
+      <GoldHeader
+        scene="setup"
+        title="Start a live game"
+        backTo="/"
+        chips={players.filter(p => selected.includes(p.id)).map(p => ({ id: p.id, name: p.name }))}
+      >
+        <p className="big-money-fit mt-3"><BigMoney value={selected.length * amount} currency={currency} /></p>
+        <p role="status" className="mt-3 tabular-nums">
+          {selected.length < 2
+            ? `Pick ${2 - selected.length} more player${selected.length === 1 ? '' : 's'}`
+            : `${selected.length} players, ${formatHeadline(amount, currency)} each`}
+        </p>
+      </GoldHeader>
+
+      <section className="row-in space-y-3 pt-5">
         <h2 className="section-header">Standard buy-in</h2>
         <div className="grid grid-cols-4 gap-2" role="group" aria-label="Buy-in presets">
           {BUY_IN_PRESETS.map(v => (
@@ -59,8 +79,8 @@ export function SetupView({
               onClick={() => setDefaultBuyIn(String(v))}
               aria-pressed={amount === v}
               className={cn(
-                'pressable h-11 rounded-xl border text-sm font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                amount === v ? 'border-gold/60 bg-gold/15 text-gold' : 'border-border/70 bg-secondary/60 hover:bg-accent'
+                'pressable h-11 rounded-full text-sm font-semibold tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                amount === v ? 'bg-foreground text-background' : 'bg-secondary hover:bg-accent'
               )}
             >
               {v}
@@ -79,11 +99,11 @@ export function SetupView({
             onChange={e => setDefaultBuyIn(e.target.value)}
             className={cn('tabular-nums', isMobile ? 'h-12' : 'h-11')}
           />
-          <p className="text-xs text-muted-foreground">Everyone starts with this. Rebuys use it as the quick-tap amount.</p>
+          <p className="text-sm text-muted-foreground">Everyone starts with this. Rebuys use it as the quick-tap amount.</p>
         </div>
       </section>
 
-      <section className="surface space-y-3 p-4 sm:p-5">
+      <section className="row-in space-y-3 pb-6 pt-8" style={at(1)}>
         <div className="flex items-center justify-between gap-2">
           <h2 className="section-header">Who's playing</h2>
           <Button
@@ -106,17 +126,12 @@ export function SetupView({
         </div>
       </section>
 
-      <div className="sticky bottom-0 z-10 -mx-1 rounded-2xl border border-border/70 bg-[hsl(var(--popover)/0.92)] p-2.5 shadow-[0_16px_40px_-16px_hsl(0_0%_0%/0.95)] backdrop-blur-xl ">
-        <p role="status" className="mb-2 text-center text-[0.8125rem] font-medium text-muted-foreground tabular-nums">
-          {selected.length < 2
-            ? `Pick ${2 - selected.length} more player${selected.length === 1 ? '' : 's'}`
-            : `${selected.length} players · ${formatCurrency(selected.length * amount)} on the table`}
-        </p>
+      <div className="action-bar">
         <Button size="lg" className="w-full" disabled={!canStart || starting} onClick={handleStart}>
           {starting ? <Loader2 className="animate-spin" /> : <Play className="fill-current" />}
           Start session
         </Button>
       </div>
-    </div>
+    </GoldPage>
   );
 }

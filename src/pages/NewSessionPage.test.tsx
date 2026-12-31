@@ -37,7 +37,6 @@ vi.mock('@/hooks/useSessions', () => ({
 vi.mock('@/contexts/InstallNudgeContext', () => ({
   useInstallNudge: () => ({ firstSuccess, bannerVisible: false, dismissBanner: vi.fn() }),
 }));
-vi.mock('@/components/sessions/LiveSessionCard', () => ({ LiveSessionCard: () => null }));
 vi.mock('@/components/sessions/SessionForm', () => ({
   SessionForm: (props: { initialPlayers: Seed; onSubmit: Submit }) => {
     formProps.push(props);

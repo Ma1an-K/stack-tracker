@@ -1,7 +1,6 @@
 import { ActionError, PlayerClaimRequestWithDetails } from '@/types/database';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Check, X, Clock, Loader2 } from 'lucide-react';
+import { Check, X, Loader2 } from 'lucide-react';
 import { useState } from 'react';
 
 interface ClaimRequestsCardProps {
@@ -33,10 +32,10 @@ export function ClaimRequestsCard({
 
   if (loading) {
     return (
-      <Card className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 pt-5 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
         Checking for player claims…
-      </Card>
+      </p>
     );
   }
 
@@ -45,30 +44,23 @@ export function ClaimRequestsCard({
   }
 
   return (
-    <Card className="border-gold/35 bg-[linear-gradient(135deg,hsl(var(--gold)/0.08),hsl(var(--card))_60%)]">
-      <CardHeader className="pb-3">
-        <div className="flex items-center gap-2">
-          <Clock className="h-4 w-4 text-gold" aria-hidden="true" />
-          <span className="section-header text-primary">
-            Player claims to review ({requests.length})
-          </span>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <div className="divide-y divide-border/50">
+    <section className="row-in pt-5" aria-labelledby="claims-title">
+      <h2 id="claims-title" className="section-header">
+        {requests.length === 1 ? '1 player claim to review' : `${requests.length} player claims to review`}
+      </h2>
           {requests.map((request) => (
             <div
               key={request.id}
               className="flex items-center justify-between py-3 gap-4"
             >
               <div className="min-w-0 flex-1">
-                <p className="font-medium text-sm truncate">
+                <p className="text-base font-semibold truncate">
                   {request.profile.display_name || request.profile.username}
-                  <span className="text-muted-foreground text-xs ml-1">
+                  <span className="text-muted-foreground text-sm font-normal ml-1">
                     #{request.profile.discriminator}
                   </span>
                 </p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   wants to claim <span className="font-medium text-foreground">{request.player.name}</span>
                 </p>
               </div>
@@ -103,8 +95,6 @@ export function ClaimRequestsCard({
               </div>
             </div>
           ))}
-        </div>
-      </CardContent>
-    </Card>
+    </section>
   );
 }

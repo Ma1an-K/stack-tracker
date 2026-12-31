@@ -22,6 +22,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { HomegameDialog } from './HomegameDialog';
 import { DeleteAccountSection } from './DeleteAccountSection';
 import { readPendingCode, clearPendingCode } from '@/lib/inviteLink';
+import { GoldLight } from '@/components/gold/GoldStage';
 
 export function Header() {
   const { homegame, homegames, profile, isOwner, signOut, selectHomegame, updateProfile, updateHomegame, deleteHomegame } = useAuthContext();
@@ -160,15 +161,16 @@ export function Header() {
 
   return (
     <>
-      <header className="glass fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)] border-b border-gold/15">
-        <div className="pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] h-14 flex items-center justify-between gap-2 min-w-0">
-          <div className="flex items-center gap-1 min-w-0 flex-1">
+      <header className="app-header fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top)]">
+        <div aria-hidden="true" className="header-gold"><GoldLight /></div>
+        <div className="relative pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] h-14 flex items-center justify-between gap-2 min-w-0">
+          <div className="header-home flex items-center gap-1 min-w-0 flex-1">
             {!homegame ? (
               <>
-                <img src="/icon-192x192.png" alt="" className="shrink-0 w-10 h-10 rounded-[10px] object-cover ring-1 ring-gold/40 shadow-[0_0_16px_-2px_hsl(var(--gold)/0.45)]" />
+                <img src="/icon-192x192.png" alt="" className="shrink-0 w-10 h-10 rounded-[10px] object-cover" />
                 <div className="flex min-h-[44px] min-w-0 flex-col items-start justify-center px-2">
                   <span className="truncate text-[0.9375rem] font-semibold leading-tight">Stack Tracker</span>
-                  <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.14em] leading-tight text-gold/70">No homegame yet</span>
+                  <span className="text-xs leading-tight text-muted-foreground">No homegame yet</span>
                 </div>
               </>
             ) : (
@@ -179,10 +181,10 @@ export function Header() {
                     className="pressable shrink-0 rounded-xl p-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     aria-label="Change homegame icon"
                   >
-                    <img src={getIconSrc(homegame.icon_id)} alt="" className="w-10 h-10 rounded-[10px] object-cover ring-1 ring-gold/40 shadow-[0_0_16px_-2px_hsl(var(--gold)/0.45)]" />
+                    <img src={getIconSrc(homegame.icon_id)} alt="" className="w-10 h-10 rounded-[10px] object-cover" />
                   </button>
                 ) : (
-                  <img src={getIconSrc(homegame.icon_id)} alt="" className="shrink-0 w-10 h-10 rounded-[10px] object-cover ring-1 ring-gold/40 shadow-[0_0_16px_-2px_hsl(var(--gold)/0.45)]" />
+                  <img src={getIconSrc(homegame.icon_id)} alt="" className="shrink-0 w-10 h-10 rounded-[10px] object-cover" />
                 )}
 
                 <button
@@ -193,9 +195,6 @@ export function Header() {
                   <span className="flex w-full min-w-0 items-center gap-1">
                     <span className="truncate text-[0.9375rem] font-semibold leading-tight">{homegame.name}</span>
                     <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  </span>
-                  <span className={cn('text-[0.6875rem] font-semibold uppercase tracking-[0.14em] leading-tight', isOwner ? 'text-gold' : 'text-gold/70')}>
-                    {isOwner ? 'Owner' : 'Member'}
                   </span>
                 </button>
               </>
@@ -211,7 +210,7 @@ export function Header() {
             {!isDesktop && (
               <button
                 onClick={() => navigate('/players')}
-                className="pressable flex h-11 w-11 items-center justify-center rounded-xl text-muted-foreground hover:bg-accent hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="pressable flex h-11 w-11 items-center justify-center rounded-xl text-foreground hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label="Players"
               >
                 <Users className="h-5 w-5" />
@@ -223,7 +222,7 @@ export function Header() {
                 if (returnFocusRef) returnFocusRef.current = el;
               }}
               onClick={() => setClubOpen(true)}
-              className="pressable flex h-11 w-11 items-center justify-center rounded-xl border border-gold/25 bg-gold/10 text-gold hover:bg-gold/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="pressable flex h-11 w-11 items-center justify-center rounded-xl text-foreground hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               aria-label="Club menu and settings"
             >
               <LayoutGrid className="h-5 w-5" />
@@ -239,7 +238,7 @@ export function Header() {
             <DialogTitle>Your homegames</DialogTitle>
             <DialogDescription>Switch tables, start a new game or join one with a code.</DialogDescription>
           </DialogHeader>
-          <div className="space-y-1.5">
+          <div className="-mx-3 space-y-1">
             {homegames.map((hg) => {
               const active = homegame?.id === hg.id;
               return (
@@ -250,15 +249,15 @@ export function Header() {
                     setSwitcherOpen(false);
                   }}
                   className={cn(
-                    'pressable flex w-full min-h-[56px] items-center gap-3 rounded-xl border px-3 text-left',
-                    active ? 'border-gold/40 bg-gold/10' : 'border-border/60 bg-secondary/50 hover:bg-accent'
+                    'pressable flex w-full min-h-[56px] items-center gap-3 rounded-2xl px-3 text-left',
+                    active ? 'bg-secondary' : 'hover:bg-secondary/60'
                   )}
                   aria-current={active ? 'true' : undefined}
                 >
                   <img src={getIconSrc(hg.icon_id)} alt="" className="h-9 w-9 rounded-lg object-cover" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{hg.name}</span>
-                    <span className="text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground">{hg.role}</span>
+                    <span className="block truncate text-base font-semibold">{hg.name}</span>
+                    <span className="text-sm capitalize text-muted-foreground">{hg.role}</span>
                   </span>
                   {active && <Check className="h-5 w-5 text-gold" aria-label="Current" />}
                 </button>
@@ -291,13 +290,14 @@ export function Header() {
             )}
           </DialogHeader>
 
-          {/* Owners get 6 tiles (two rows of 3), everyone else 4 (a 2x2), so the grid never ends on a lone tile. */}
-          <div className={cn('grid gap-2', isOwner ? 'grid-cols-3' : 'grid-cols-2')}>
+          {/* Owners get two rows of three, everyone else one row of four. */}
+          <div className={cn('grid gap-y-2 py-1', isOwner ? 'grid-cols-3' : 'grid-cols-4')}>
             <ClubTile icon={Users} label="Players" onClick={fromClub(() => navigate('/players'))} />
             <ClubTile icon={Calculator} label="Calculator" onClick={fromClub(() => navigate('/calculator'))} />
             <ClubTile
               icon={Spade}
-              label={oneOff ? `Resume game · ${oneOff.players.length}` : 'One-off'}
+              label={oneOff ? 'Resume game' : 'One-off'}
+              count={oneOff?.players.length}
               onClick={fromClub(() => navigate('/one-off'))}
             />
             <ClubTile icon={UserPen} label="Profile" onClick={fromClub(openProfileDialog)} />
@@ -310,7 +310,7 @@ export function Header() {
           </div>
 
           {(isOwner || showNotificationsRow) && (
-            <div className="overflow-hidden rounded-xl border border-border/60 bg-secondary/40 divide-y divide-border/50">
+            <div className="-mx-3">
               {isOwner && (
                 <>
                   <ClubRow icon={Link} label="Invites" onClick={fromClub(() => navigate('/invites'))} />
@@ -328,7 +328,7 @@ export function Header() {
           )}
 
           {/* Shown to everyone (no homegame too); account exits kept apart from everyday settings */}
-          <div className="mt-2 overflow-hidden rounded-xl border border-border/60 bg-secondary/40 divide-y divide-border/50">
+          <div className="-mx-3 mt-1">
             <ClubRow icon={Compass} label="Take the tour" onClick={fromClub(openTour)} />
             <ClubRow icon={LogOut} label="Sign out" onClick={fromClub(handleSignOut)} />
             {isOwner && (
@@ -373,8 +373,8 @@ export function Header() {
       <Dialog open={iconPickerOpen} onOpenChange={setIconPickerOpen}>
         <DialogContent className="flex flex-col sm:max-w-sm max-h-[85vh]">
           <DialogHeader className="shrink-0">
-            <DialogTitle>Choose Homegame Icon</DialogTitle>
-            <DialogDescription>Select a badge icon for your homegame.</DialogDescription>
+            <DialogTitle>Homegame icon</DialogTitle>
+            <DialogDescription>Everyone in the homegame sees it.</DialogDescription>
           </DialogHeader>
           <div className="overflow-y-auto flex-1 pr-1">
           <div className="grid grid-cols-4 gap-2 mt-2 pb-2">
@@ -384,10 +384,10 @@ export function Header() {
                 onClick={() => handleSelectIcon(icon.id)}
                 disabled={iconLoading}
                 aria-pressed={homegame?.icon_id === icon.id}
-                className={`relative rounded-lg p-1 border-2 transition-colors hover:border-gold/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${homegame?.icon_id === icon.id ? 'border-gold shadow-[0_0_18px_-4px_hsl(var(--gold)/0.6)]' : 'border-border/40'}`}
+                className={cn('pressable relative rounded-2xl p-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring', homegame?.icon_id === icon.id ? 'bg-foreground text-background' : 'hover:bg-secondary')}
               >
-                <img src={icon.src} alt={icon.label} className="w-full aspect-square object-cover rounded" />
-                <span className="block text-center text-[0.6875rem] text-muted-foreground mt-1 truncate">{icon.label}</span>
+                <img src={icon.src} alt={icon.label} className="w-full aspect-square object-cover rounded-xl" />
+                <span className={cn('mt-1 block truncate text-center text-xs', homegame?.icon_id !== icon.id && 'text-muted-foreground')}>{icon.label}</span>
                 {iconLoading && homegame?.icon_id !== icon.id && null}
               </button>
             ))}
@@ -404,8 +404,8 @@ export function Header() {
       <Dialog open={badgesDialogOpen} onOpenChange={setBadgesDialogOpen}>
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>Homegame Badges</DialogTitle>
-            <DialogDescription>Toggle which badges are shown for all members.</DialogDescription>
+            <DialogTitle>Badges</DialogTitle>
+            <DialogDescription>Choose which ones this homegame plays for.</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 mt-2">
             {Object.values(BADGE_DEFINITIONS).map((badge) => {
@@ -416,16 +416,16 @@ export function Header() {
                   ? getColdImage(3)
                   : getStaticBadgeImage(badge.id);
               return (
-                <div key={badge.id} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
+                <div key={badge.id} className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
                     {img ? (
-                      <img src={img} alt={badge.name} className="h-10 w-10 object-contain" />
+                      <img src={img} alt={badge.name} className="h-10 w-10 shrink-0 object-contain" />
                     ) : (
                       <span className="text-lg w-10 text-center">{badge.emoji}</span>
                     )}
                     <div>
-                      <p className="text-sm font-medium">{badge.name}</p>
-                      <p className="text-xs text-muted-foreground">{badge.description}</p>
+                      <p className="font-semibold">{badge.name}</p>
+                      <p className="text-sm text-muted-foreground">{badge.description}</p>
                     </div>
                   </div>
                   <Switch
@@ -443,12 +443,12 @@ export function Header() {
       <Dialog open={profileDialogOpen} onOpenChange={setProfileDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Edit Profile</DialogTitle>
+            <DialogTitle>Your profile</DialogTitle>
             <DialogDescription>Update your display name and username.</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdateProfile} className="space-y-4 mt-2">
             <div className="space-y-2">
-              <Label htmlFor="display-name">Display Name</Label>
+              <Label htmlFor="display-name">Display name</Label>
               <Input
                 id="display-name"
                 placeholder="Your name"
@@ -469,11 +469,11 @@ export function Header() {
                 maxLength={20}
                 required
               />
-              <p className="text-xs text-muted-foreground">Shown as {profileForm.username || 'username'}#{profile?.discriminator}</p>
+              <p className="text-sm text-muted-foreground">Shown as {profileForm.username || 'username'}#{profile?.discriminator}</p>
             </div>
             <Button type="submit" size="lg" className="w-full" disabled={profileLoading}>
               {profileLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Save Changes
+              Save changes
             </Button>
           </form>
           <DeleteAccountSection onDeleted={() => setProfileDialogOpen(false)} />
@@ -484,14 +484,28 @@ export function Header() {
 }
 
 
-function ClubTile({ icon: Icon, label, onClick }: { icon: typeof Users; label: string; onClick: () => void }) {
+interface ClubTileProps {
+  icon: typeof Users;
+  label: string;
+  /** Players in the game this resumes. */
+  count?: number;
+  onClick: () => void;
+}
+
+function ClubTile({ icon: Icon, label, count, onClick }: ClubTileProps) {
   return (
     <button
       onClick={onClick}
-      className="pressable flex min-h-[84px] flex-col items-center justify-center gap-2 rounded-xl border border-border/60 bg-secondary/50 px-2 text-[0.8125rem] font-medium hover:border-gold/30 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={count === undefined ? undefined : `${label}, ${count} players`}
+      className="pressable group flex min-h-[88px] flex-col items-center justify-center gap-2 rounded-2xl text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold/10 text-gold">
-        <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+      <span className="relative flex h-[3.25rem] w-[3.25rem] items-center justify-center rounded-full bg-secondary transition-colors group-hover:bg-accent">
+        <Icon className="h-[22px] w-[22px]" aria-hidden="true" />
+        {count !== undefined && (
+          <span className="absolute -right-1 -top-1 flex h-[1.375rem] min-w-[1.375rem] items-center justify-center rounded-full bg-gold px-1 text-xs font-bold tabular-nums text-primary-foreground">
+            {count}
+          </span>
+        )}
       </span>
       {label}
     </button>
@@ -503,11 +517,11 @@ function ClubRow({ icon: Icon, label, onClick, destructive }: { icon: typeof Use
     <button
       onClick={onClick}
       className={cn(
-        'flex w-full min-h-[52px] items-center gap-3 px-4 text-left text-sm font-medium transition-colors hover:bg-accent focus:outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
+        'flex w-full min-h-[52px] items-center gap-3.5 rounded-2xl px-3 text-left text-base font-medium transition-colors hover:bg-accent focus:outline-none focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring',
         destructive ? 'text-destructive' : 'text-foreground'
       )}
     >
-      <Icon className="h-[18px] w-[18px] shrink-0 opacity-80" aria-hidden="true" />
+      <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
       <span className="flex-1">{label}</span>
       <ChevronRight className="h-4 w-4 text-muted-foreground/60" aria-hidden="true" />
     </button>

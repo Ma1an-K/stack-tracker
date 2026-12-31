@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ClipboardList, Play, Radio, Trash2, TriangleAlert } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ClipboardList, Play, Radio, Trash2, TriangleAlert } from 'lucide-react';
 import { useOneOffGame } from '@/contexts/OneOffGameContext';
 import { useSavedOneOffGames } from '@/hooks/useSavedOneOffGames';
-import { formatCurrency } from '@/lib/settlement/format';
+import { at } from '@/lib/gold/at';
+import { BigMoney } from '@/components/gold/BigMoney';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
 import { Button } from '@/components/ui/button';
 import {
   AlertDialog,
@@ -25,7 +28,7 @@ function DiscardGameButton() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" className="text-muted-foreground hover:text-destructive">
+        <Button variant="inkQuiet" className="h-[3.375rem] px-5">
           <Trash2 />
           Discard
         </Button>
@@ -52,46 +55,23 @@ function DiscardGameButton() {
 }
 
 export function OneOffHubPage() {
-  const navigate = useNavigate();
   const { game, storageOk, totalBuyIn } = useOneOffGame();
   const { games, loading } = useSavedOneOffGames();
   const [startMode, setStartMode] = useState<'live' | 'totals' | null>(null);
 
-  // Back must never leave the app on a deep link or cold PWA start.
-  const goBack = () => {
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate('/');
-  };
-
   return (
-    <div className="space-y-6">
-      <header className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="-ml-3 shrink-0" onClick={goBack} aria-label="Back">
-          <ArrowLeft className="!size-5" />
-        </Button>
-        <div className="min-w-0 flex-1">
-          <p className="section-header">No homegame needed</p>
-          <h1 className="page-title truncate">One-off games</h1>
-        </div>
-      </header>
-
-      {game && (
-        <section className="relative overflow-hidden rounded-xl border border-gold/45 bg-[linear-gradient(135deg,hsl(var(--gold)/0.14),hsl(var(--card))_55%)] p-4 shadow-[0_0_32px_-12px_hsl(var(--gold)/0.55)]">
-          <p className="section-header">In progress</p>
-          <h2 className="mt-1 truncate font-display text-2xl font-semibold">{game.label.trim() || 'One-off game'}</h2>
-          <p className="mt-1 text-[0.8125rem] text-muted-foreground tabular-nums">
-            {`${game.mode === 'live' ? 'Live' : 'Final totals'} · ${playerCount(game.players.length)}`}
-            {game.mode === 'live' && ` · ${formatCurrency(totalBuyIn, game.currency)} in`}
-          </p>
-          {!storageOk && (
-            <p className="mt-3 flex items-start gap-1.5 text-xs text-warning">
-              <TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              This game is only kept until you close or refresh this page.
-            </p>
-          )}
-          <div className="mt-4 flex items-center gap-2">
-            <Button asChild className="flex-1">
+    <GoldPage>
+      {game ? (
+        <GoldHeader
+          scene="oneoff-resume"
+          title={game.label.trim() || 'One-off game'}
+          subtitle={`${game.mode === 'live' ? 'Live now' : 'Final totals'}, ${playerCount(game.players.length)}`}
+          backTo="/"
+          chips={game.players.map(p => ({ id: p.id, name: p.name }))}
+        >
+          {game.mode === 'live' && <p className="big-money-fit mt-4"><BigMoney value={totalBuyIn} currency={game.currency} /></p>}
+          <div className="mt-5 flex gap-2.5">
+            <Button asChild variant="ink" className="h-[3.375rem] flex-1 text-base">
               <Link to={game.mode === 'live' ? '/one-off/live' : '/one-off/settle'}>
                 <Play />
                 Resume
@@ -99,29 +79,36 @@ export function OneOffHubPage() {
             </Button>
             <DiscardGameButton />
           </div>
-        </section>
+        </GoldHeader>
+      ) : (
+        <GoldHeader scene="oneoff" title="One-off games" subtitle="For a night with people who aren't in a homegame." backTo="/">
+          <div className="mt-5 grid grid-cols-1 gap-2.5 min-[400px]:grid-cols-2">
+            <Button variant="ink" className="h-[3.375rem]" onClick={() => setStartMode('live')}>
+              <Radio />
+              Start live game
+            </Button>
+            <Button variant="inkQuiet" className="h-[3.375rem]" onClick={() => setStartMode('totals')}>
+              <ClipboardList />
+              Enter final totals
+            </Button>
+          </div>
+        </GoldHeader>
       )}
 
-      <section className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        <Button size="lg" className="h-14" disabled={!!game} onClick={() => setStartMode('live')}>
-          <Radio />
-          Start live game
-        </Button>
-        <Button size="lg" variant="secondary" className="h-14" disabled={!!game} onClick={() => setStartMode('totals')}>
-          <ClipboardList />
-          Enter final totals
-        </Button>
-        {game && (
-          <p className="text-xs text-muted-foreground sm:col-span-2">Finish or discard the game in progress to start another.</p>
-        )}
-      </section>
+      {game && !storageOk && (
+        <p className="flex items-start gap-1.5 pt-4 text-sm text-warning">
+          <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          This game is only kept until you close or refresh this page.
+        </p>
+      )}
+      {game && <p className="pt-4 text-sm text-muted-foreground">Finish or discard the game in progress to start another.</p>}
 
-      <section className="space-y-2">
-        <h2 className="section-header px-1">Saved games</h2>
+      <section className="row-in space-y-1 pt-6" style={at(1)}>
+        <h2 className="section-header">Saved games</h2>
         <SavedGamesList games={games} loading={loading} />
       </section>
 
       <StartGameDialog mode={startMode} onOpenChange={o => { if (!o) setStartMode(null); }} />
-    </div>
+    </GoldPage>
   );
 }

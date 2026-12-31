@@ -2,17 +2,15 @@ import { useState } from 'react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useInviteCodes } from '@/hooks/useInviteCodes';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { toast } from '@/hooks/use-toast';
-import { Plus, Copy, Trash2, Loader2, Share2, Ticket } from 'lucide-react';
-import { PageHeader } from '@/components/common/PageHeader';
+import { Plus, Copy, Trash2, Loader2, Share2 } from 'lucide-react';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
 import { DrawnCheck } from '@/components/motion/DrawnCheck';
 import { IconSwap } from '@/components/motion/IconSwap';
 import { pulse } from '@/lib/motion/pulse';
 import { useFlash } from '@/hooks/useFlash';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
-import { EmptyState } from '@/components/common/EmptyState';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,6 +24,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { format } from 'date-fns';
 import { publicOrigin } from '@/lib/platform';
+import { at } from '@/lib/gold/at';
+import { cn } from '@/lib/utils';
+import type { InviteCode } from '@/types/database';
 
 export function InviteCodesPage() {
   const { homegame, isOwner } = useAuthContext();
@@ -76,100 +77,126 @@ export function InviteCodesPage() {
 
   if (!isOwner) {
     return (
-      <div className="space-y-6">
-        <PageHeader eyebrow={homegame?.name} title="Invites" />
-        <EmptyState icon={Ticket} title="Owners only" description="Only homegame owners and admins can create invite codes. Ask yours for a code." />
-      </div>
+      <GoldPage>
+        <GoldHeader scene="invites-owners" title="Invites" subtitle="Only homegame owners and admins can create invite codes. Ask yours for one." />
+      </GoldPage>
     );
   }
 
-  if (loading) return <PageSkeleton rows={3} />;
+  if (loading) return <GoldSkeleton title="Invites" height="h-56" />;
 
-  const active = inviteCodes.filter((c) => c.is_active);
+  // The newest code that works is the one to send; the rest are a list.
+  const newest = inviteCodes.find((c) => c.is_active);
+  const others = inviteCodes.filter((c) => c !== newest);
+
+  const copyIcon = (code: string) => {
+    const done = copied && copiedCode === code;
+    return <IconSwap swapped={done} from={<Copy />} to={<DrawnCheck draw={done} />} />;
+  };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow={homegame?.name}
+    <GoldPage>
+      <GoldHeader
+        scene={newest ? 'invites' : 'invites-none'}
         title="Invites"
-        subtitle="Share a code and your players can join this homegame."
-      />
+        subtitle={newest ? undefined : 'Create a code, then share it straight to your group chat.'}
+        action={newest && <DeleteCode code={newest.code} className="-mr-3" onDelete={() => deleteInviteCode(newest.id)} />}
+      >
+        {newest ? (
+          <>
+            <p className="invite-code mt-5"><code>{newest.code}</code></p>
+            <p className="mt-3 tabular-nums">{usesOf(newest)}</p>
+            <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <Button variant="ink" className="h-[3.375rem] text-base" onClick={() => handleShareCode(newest.code)}>
+                <Share2 />
+                Share invite
+              </Button>
+              <Button variant="inkQuiet" className="h-[3.375rem] text-base" onClick={(e) => handleCopyCode(newest.code, e.currentTarget)}>
+                {copyIcon(newest.code)}
+                {copied && copiedCode === newest.code ? 'Copied' : 'Copy code'}
+              </Button>
+            </div>
+          </>
+        ) : (
+          <Button variant="ink" className="mt-5 h-[3.375rem] w-full text-base" onClick={handleCreateCode} disabled={creating}>
+            {creating ? <Loader2 className="animate-spin" /> : <Plus />}
+            Create invite code
+          </Button>
+        )}
+      </GoldHeader>
 
-      <Button size="lg" className="w-full sm:w-auto" onClick={handleCreateCode} disabled={creating}>
-        {creating ? <Loader2 className="animate-spin" /> : <Plus />}
-        Create invite code
-      </Button>
+      {newest && (
+        <div className="row-in pt-5">
+          <Button variant="secondary" size="lg" className="w-full" onClick={handleCreateCode} disabled={creating}>
+            {creating ? <Loader2 className="animate-spin" /> : <Plus />}
+            Create invite code
+          </Button>
+        </div>
+      )}
 
-      {inviteCodes.length === 0 ? (
-        <EmptyState icon={Ticket} title="No codes yet" description="Create one, then share it straight to your group chat." />
-      ) : (
-        <section className="space-y-3" aria-label="Invite codes">
-          <h2 className="section-header px-1">
-            {active.length} active code{active.length !== 1 ? 's' : ''}
-          </h2>
-          {inviteCodes.map((code) => (
-            <Card key={code.id} className={code.is_active ? 'p-4' : 'p-4 opacity-60'}>
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <code className="font-display text-[2rem] font-semibold leading-none tracking-[0.18em] text-gold">{code.code}</code>
-                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    {code.is_active ? <Badge>Active</Badge> : <Badge variant="secondary">Inactive</Badge>}
-                    {code.max_uses && (
-                      <Badge variant="outline" className="tabular-nums">
-                        {code.uses_count}/{code.max_uses} uses
-                      </Badge>
-                    )}
-                    <span className="text-xs text-muted-foreground">
-                      Created {format(new Date(code.created_at), 'MMM d, yyyy')}
-                      {code.expires_at && ` · Expires ${format(new Date(code.expires_at), 'MMM d, yyyy')}`}
-                    </span>
-                  </div>
+      {others.length > 0 && (
+        <section className="row-in pt-8" style={at(1)} aria-labelledby="other-codes">
+          <h2 id="other-codes" className="section-header">{newest ? 'Other codes' : 'Old codes'}</h2>
+          <ul className="pt-1">
+            {others.map((code) => (
+              <li key={code.id} className="flex min-h-[64px] items-center gap-1 py-1.5">
+                <div className={cn('min-w-0 flex-1', !code.is_active && 'opacity-60')}>
+                  <code className="block font-sans text-lg font-semibold tracking-[0.12em]">{code.code}</code>
+                  <span className="text-sm text-muted-foreground tabular-nums">{code.is_active ? usesOf(code) : 'Switched off'}</span>
                 </div>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" className="-mr-2 -mt-2 shrink-0 text-muted-foreground hover:text-destructive" aria-label={`Delete code ${code.code}`}>
-                      <Trash2 />
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete code {code.code}?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Anyone holding this code won't be able to join with it. This can't be undone.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        onClick={() => deleteInviteCode(code.id)}
-                        className="bg-destructive bg-none text-destructive-foreground shadow-none hover:bg-destructive/90"
-                      >
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-              {code.is_active && (
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <Button onClick={() => handleShareCode(code.code)}>
-                    <Share2 />
-                    Share invite
-                  </Button>
-                  <Button variant="secondary" onClick={(e) => handleCopyCode(code.code, e.currentTarget)}>
-                    <IconSwap
-                      swapped={copied && copiedCode === code.code}
-                      from={<Copy />}
-                      to={<DrawnCheck draw={copied && copiedCode === code.code} />}
-                    />
-                    {copied && copiedCode === code.code ? 'Copied' : 'Copy code'}
-                  </Button>
-                </div>
-              )}
-            </Card>
-          ))}
+                {code.is_active && (
+                  <>
+                    <Button variant="ghost" size="icon" aria-label={`Share code ${code.code}`} onClick={() => handleShareCode(code.code)}><Share2 /></Button>
+                    <Button variant="ghost" size="icon" aria-label={`Copy code ${code.code}`} onClick={(e) => handleCopyCode(code.code, e.currentTarget)}>{copyIcon(code.code)}</Button>
+                  </>
+                )}
+                <DeleteCode code={code.code} className="-mr-2 text-muted-foreground hover:text-destructive" onDelete={() => deleteInviteCode(code.id)} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
-    </div>
+    </GoldPage>
+  );
+}
+
+/** "Used 3 of 20 times, created 4 Jan 2026" */
+function usesOf(code: InviteCode): string {
+  const day = (iso: string) => format(new Date(iso), 'd MMM yyyy');
+  return [
+    code.max_uses ? `Used ${code.uses_count} of ${code.max_uses} times` : null,
+    code.expires_at ? `expires ${day(code.expires_at)}` : `created ${day(code.created_at)}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
+    .replace(/^./, (c) => c.toUpperCase());
+}
+
+function DeleteCode({ code, className, onDelete }: { code: string; className?: string; onDelete: () => void }) {
+  return (
+    <AlertDialog>
+      <AlertDialogTrigger asChild>
+        <Button variant="ghost" size="icon" className={className} aria-label={`Delete code ${code}`}>
+          <Trash2 />
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Delete code {code}?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Anyone holding this code won't be able to join with it. This can't be undone.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={onDelete}
+            className="bg-destructive bg-none text-destructive-foreground shadow-none hover:bg-destructive/90"
+          >
+            Delete
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

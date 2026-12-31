@@ -10,7 +10,7 @@ export function TourIllustration({ kind }: { kind: Illustration }) {
   return (
     <div
       aria-hidden="true"
-      className="relative grid h-[150px] place-items-center overflow-hidden rounded-[18px] border border-border bg-[radial-gradient(120%_90%_at_50%_0%,hsl(var(--gold)/0.12),hsl(var(--card)))]"
+      className="relative grid h-[150px] place-items-center overflow-hidden rounded-[1.25rem] bg-background"
     >
       {DRAWINGS[kind]}
     </div>
@@ -21,19 +21,19 @@ function Pill({ on, title, note }: { on?: boolean; title: string; note: string }
   return (
     <div
       className={cn(
-        'grid min-w-0 flex-1 gap-0.5 rounded-xl border px-2.5 py-2 text-[13px] leading-tight',
-        on ? 'border-gold/55 bg-gold/10' : 'border-border bg-secondary',
+        'grid min-w-0 flex-1 gap-0.5 rounded-xl px-2.5 py-2 text-[13px] leading-tight',
+        on ? 'bg-foreground text-background' : 'bg-secondary',
       )}
     >
       <b className="font-semibold">{title}</b>
-      <small className="text-[11px] text-muted-foreground">{note}</small>
+      <small className={cn('text-[11px]', on ? 'opacity-75' : 'text-muted-foreground')}>{note}</small>
     </div>
   );
 }
 
 function BigPlus() {
   return (
-    <div className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full bg-gold text-[30px] leading-none text-gold-foreground shadow-[0_0_0_8px_hsl(var(--gold)/0.12)]">
+    <div className="grid h-[54px] w-[54px] shrink-0 place-items-center rounded-full bg-gold text-[30px] leading-none text-gold-foreground">
       +
     </div>
   );
@@ -51,7 +51,7 @@ function Row({ compact, children }: { compact?: boolean; children: ReactNode }) 
   return (
     <div
       className={cn(
-        'flex items-center gap-2.5 rounded-[11px] border border-border bg-secondary px-3 text-[13px] leading-tight',
+        'flex items-center gap-2.5 rounded-[11px] bg-secondary px-3 text-[13px] leading-tight',
         compact ? 'py-1.5' : 'py-2',
       )}
     >
@@ -101,8 +101,8 @@ function MenuTile({ hl, children }: { hl?: boolean; children: ReactNode }) {
   return (
     <div
       className={cn(
-        'grid h-[58px] place-items-center rounded-xl border p-1 text-center text-[11px] leading-tight',
-        hl ? 'border-gold/55 bg-gold/10 text-gold-bright' : 'border-border bg-secondary',
+        'grid h-[58px] place-items-center rounded-xl p-1 text-center text-[11px] font-medium leading-tight',
+        hl ? 'bg-foreground text-background' : 'bg-secondary',
       )}
     >
       {children}
@@ -137,7 +137,7 @@ const DRAWINGS: Record<Illustration, ReactNode> = {
   standings: (
     // The badge sits above the list (not over it), so it never covers the leader's amount.
     <div className="grid w-[calc(100%-40px)] gap-1.5">
-      <span className="justify-self-end rounded-full border border-gold/40 bg-gold/10 px-[9px] py-[3px] text-[11px] font-semibold leading-tight text-gold-bright">
+      <span className="justify-self-end rounded-full bg-gold px-[9px] py-[3px] text-[11px] font-semibold leading-tight text-gold-foreground">
         Hot streak
       </span>
       <div className="grid gap-[5px]">
@@ -149,16 +149,10 @@ const DRAWINGS: Record<Illustration, ReactNode> = {
   ),
   stats: (
     <svg viewBox="0 0 300 90" className="h-[90px] w-[calc(100%-40px)]" preserveAspectRatio="none">
-      <defs>
-        <linearGradient id="tour-spark-fill" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="hsl(var(--gold))" stopOpacity="0.35" />
-          <stop offset="1" stopColor="hsl(var(--gold))" stopOpacity="0" />
-        </linearGradient>
-      </defs>
       <line x1="0" x2="300" y1="60" y2="60" stroke="hsl(var(--border))" strokeDasharray="3 4" />
-      <path d={`${SPARK_LINE} L300 90 L0 90Z`} fill="url(#tour-spark-fill)" />
-      <path d={SPARK_LINE} fill="none" stroke="hsl(var(--gold-bright))" strokeWidth="2.5" />
-      <circle cx="296" cy="14" r="4" fill="hsl(var(--gold-bright))" />
+      <path d={`${SPARK_LINE} L300 90 L0 90Z`} fill="hsl(var(--gold))" fillOpacity="0.16" />
+      <path d={SPARK_LINE} fill="none" stroke="hsl(var(--gold))" strokeWidth="2.5" />
+      <circle cx="296" cy="14" r="4" fill="hsl(var(--gold))" />
     </svg>
   ),
   run: (

@@ -23,7 +23,7 @@ function HomeScreen() {
   return (
     <div
       aria-hidden="true"
-      className="mb-6 mt-1 grid grid-cols-4 gap-x-2 gap-y-3.5 rounded-[20px] border border-border bg-[radial-gradient(120%_90%_at_50%_0%,hsl(30_30%_18%),hsl(24_12%_8%))] px-3 pb-3.5 pt-[18px]"
+      className="mb-6 mt-1 grid grid-cols-4 gap-x-2 gap-y-3.5 rounded-[1.25rem] bg-card px-3 pb-3.5 pt-[18px]"
     >
       {OTHER_APPS.map(({ name, Icon }) => (
         <div key={name} className="grid justify-items-center gap-[5px] text-[0.625rem] text-[hsl(38_20%_80%)]">
@@ -76,7 +76,7 @@ export function PhoneLandingPage({ inviteCode, onContinue }: PhoneLandingPagePro
       <GetTheApp variant="landing" inviteCode={inviteCode ?? undefined} onContinue={onContinue} />
       <div className="min-h-4 flex-1" />
       <p className="mt-2 text-center text-sm text-muted-foreground">
-        Free · No ads ·{' '}
+        Free, no ads.{' '}
         <Link
           to="/?learn=1"
           className="inline-flex min-h-[44px] items-center px-1 text-foreground underline underline-offset-4"

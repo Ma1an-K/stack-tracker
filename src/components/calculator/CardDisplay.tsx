@@ -28,7 +28,7 @@ export function CardDisplay({ card, size = 'md', onRemove, className }: CardDisp
   return (
     <div 
       className={cn(
-        'relative bg-[#f6f1e7] rounded-lg shadow-[0_4px_12px_-4px_rgb(0_0_0/0.8),inset_0_0_0_1px_rgb(0_0_0/0.08)] flex flex-col items-center justify-center font-bold',
+        'relative bg-[#f6f1e7] rounded-lg flex flex-col items-center justify-center font-bold',
         sizeClasses[size],
         className
       )}
@@ -101,7 +101,7 @@ export function CardPicker({ usedCards, onSelect, disabled, children, maxPerCard
                     aria-label={`${rank} ${suit}`}
                     className={cn(
                       'pressable flex h-10 items-center justify-center gap-1 rounded-lg text-base font-bold',
-                      isUsed ? 'bg-muted text-muted-foreground opacity-30' : 'bg-[#f6f1e7] shadow-sm',
+                      isUsed ? 'bg-muted text-muted-foreground opacity-30' : 'bg-[#f6f1e7]',
                       colorClass
                     )}
                   >
@@ -185,7 +185,7 @@ export function CardSlot({ card, usedCards, onSelect, onRemove, placeholder = '+
         variant="outline"
         aria-label="Add card"
         className={cn(
-          'relative min-w-0 rounded-lg border-2 border-dashed border-gold/30 bg-muted/40 px-0 text-gold hover:bg-gold/10 before:absolute before:-inset-x-0.5 before:-inset-y-1 before:content-[""]',
+          'relative min-w-0 rounded-lg bg-input px-0 text-gold hover:bg-accent before:absolute before:-inset-x-0.5 before:-inset-y-1 before:content-[""]',
           sizeClasses[size]
         )}
       >

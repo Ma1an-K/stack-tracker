@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, type CSSProperties } from 'react';
+import { ArrowLeftRight } from 'lucide-react';
 import { useAuthContext } from '@/contexts/AuthContext';
 import { HomegameStats, usePersonalStats } from '@/hooks/usePersonalStats';
 import { usePlayers } from '@/hooks/usePlayers';
@@ -9,12 +10,11 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatProfit } from '@/lib/settlement/format';
 import { getIconSrc } from '@/lib/homegameIcons';
 import { HomegameWithRole } from '@/types/database';
-import { LiveSessionCard } from '@/components/sessions/LiveSessionCard';
 import { RefreshingDot } from '@/components/common/RefreshingDot';
 import { cn } from '@/lib/utils';
 import { greeting } from '@/lib/greeting';
 import { ordinal } from '@/lib/recap/recap';
-import { FormCard, LastGameHero, LastGameRow, StartActions } from '@/components/home/HomeHero';
+import { FormRow, LastGameHero, LastGameRow, LiveHero, QuietHero, RowText } from '@/components/home/HomeHero';
 import { NoHomegameHome } from '@/components/home/NoHomegameHome';
 import { GettingStartedCard } from '@/components/home/GettingStartedCard';
 import { useGettingStarted } from '@/hooks/useGettingStarted';
@@ -57,35 +57,19 @@ function HomegameDashboard() {
   const others = homegames.filter((hg) => hg.id !== homegame?.id);
   const currency = homegame?.currency || '$';
 
-  // One main card: the game in progress, or the last one.
+  // The gold holds one thing: the game in progress, or the last one.
   const waiting = !liveSession && (isFirstLoad || lastGames.isFirstLoad);
   const hero = liveSession ? 'live' : waiting ? 'loading' : lastGame ? 'last' : 'none';
   const [opening] = useOpening(hero !== 'loading' && !isFirstLoad);
 
   return (
-    <div className="space-y-4" data-open={opening}>
-      <InstallBanner />
-      <header className="flex items-end justify-between gap-3 pb-1">
-        <h1 className="page-title min-w-0">
-          {greeting()}, {profile?.display_name || profile?.username || 'welcome back'}
-        </h1>
-        <RefreshingDot show={isRefreshing} />
-      </header>
-
-      {homegame && checklist.visible && (
-        <GettingStartedCard
-          homegameId={homegame.id}
-          homegameName={homegame.name}
-          checklist={checklist}
-          onInviteShared={onInviteShared}
-        />
-      )}
-
-      {hero === 'live' && <LiveSessionCard />}
-      {hero === 'loading' && <Skeleton className="h-[197px] w-full rounded-xl" />}
-      {hero === 'last' && <LastGameHero session={lastGame} currency={currency} opening={opening} />}
-
-      {!liveSession && <StartActions />}
+    <div className="px-1.5 md:px-0" data-open={opening}>
+      <h1 className="sr-only">
+        {greeting()}, {profile?.display_name || profile?.username || 'welcome back'}
+      </h1>
+      {hero === 'live' && <LiveHero currency={currency} />}
+      {hero === 'last' && <LastGameHero key={lastGame.id} session={lastGame} currency={currency} />}
+      {(hero === 'loading' || hero === 'none') && <QuietHero loading={hero === 'loading'} />}
 
       {showPlusTip && (
         <Tip anchor="new-button" title="Next game starts here" onDismiss={() => tips.markSeen('home-plus')}>
@@ -93,59 +77,63 @@ function HomegameDashboard() {
         </Tip>
       )}
 
-      {hero === 'loading' && isFirstLoad && <Skeleton className="h-[86px] w-full rounded-xl" />}
-      {currentStats && currentStats.stats.sessionsPlayed > 0 && <FormCard stats={currentStats} />}
-      {hero === 'live' && lastGame && <LastGameRow session={lastGame} currency={currency} />}
+      <div className="space-y-1 pt-3">
+        <InstallBanner />
+        {homegame && checklist.visible && (
+          <GettingStartedCard
+            homegameId={homegame.id}
+            homegameName={homegame.name}
+            checklist={checklist}
+            onInviteShared={onInviteShared}
+          />
+        )}
+        {hero === 'loading' && isFirstLoad && <Skeleton className="late-in h-14 w-full" />}
+        {currentStats && currentStats.stats.sessionsPlayed > 0 && <FormRow stats={currentStats} />}
+        {hero === 'live' && lastGame && <LastGameRow session={lastGame} currency={currency} />}
 
-      {others.length > 0 && (
-        <section className="space-y-2 pt-3" aria-labelledby="hg-title">
-          <h2 id="hg-title" className="px-1 text-sm font-medium text-muted-foreground">Your other homegames</h2>
-          {others.map((hg) => (
-            <HomegameCard
-              key={hg.id}
-              homegame={hg}
-              stats={data.homegameStats.find((s) => s.homegame.id === hg.id)}
-              onSelect={() => selectHomegame(hg.id)}
-              loading={isFirstLoad}
-            />
-          ))}
-        </section>
-      )}
+        {others.length > 0 && (
+          <section aria-labelledby="hg-title">
+            <h2 id="hg-title" className="rows-title row-in" style={{ '--i': 2 } as CSSProperties}>Your other homegames</h2>
+            {others.map((hg, i) => (
+              <HomegameRow
+                key={hg.id}
+                homegame={hg}
+                stats={data.homegameStats.find((s) => s.homegame.id === hg.id)}
+                onSelect={() => selectHomegame(hg.id)}
+                loading={isFirstLoad}
+                place={i + 3}
+              />
+            ))}
+          </section>
+        )}
+        <RefreshingDot show={isRefreshing} />
+      </div>
     </div>
   );
 }
 
-interface HomegameCardProps {
+interface HomegameRowProps {
   homegame: HomegameWithRole;
   stats?: HomegameStats;
   onSelect: () => void;
   loading: boolean;
+  place: number;
 }
 
-function HomegameCard({ homegame, stats, onSelect, loading }: HomegameCardProps) {
+function HomegameRow({ homegame, stats, onSelect, loading, place }: HomegameRowProps) {
   const played = stats?.stats.sessionsPlayed ?? 0;
   const profit = stats?.stats.totalProfit ?? 0;
   return (
-    <button
-      onClick={onSelect}
-      className="surface pressable flex w-full items-center gap-3 p-3 text-left hover:border-gold/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      aria-label={`Switch to ${homegame.name}`}
-    >
-      <img src={getIconSrc(homegame.icon_id)} alt="" className="h-11 w-11 shrink-0 rounded-[10px] object-cover" />
-      <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">{homegame.name}</span>
-        {loading ? (
-          <Skeleton className="mt-1 h-3 w-20" />
-        ) : (
-          <span className="block text-xs text-muted-foreground">
-            {played > 0 && stats?.leaderboardPosition ? `You're ${ordinal(stats.leaderboardPosition)} of ${stats.totalPlayers}` : 'No sessions yet'}
-          </span>
-        )}
-      </span>
+    <button onClick={onSelect} className="row-plain pressable row-in" style={{ '--i': place } as CSSProperties} aria-label={`Switch to ${homegame.name}`}>
+      <img src={getIconSrc(homegame.icon_id)} alt="" className="h-10 w-10 shrink-0 rounded-[10px] object-cover" />
+      <RowText
+        title={homegame.name}
+        detail={loading ? 'Loading' : played > 0 && stats?.leaderboardPosition ? `You're ${ordinal(stats.leaderboardPosition)} of ${stats.totalPlayers}` : 'No sessions yet'}
+      />
       {played > 0 && (
-        <span className={cn('text-sm font-semibold tabular-nums', profit >= 0 ? 'profit' : 'loss')}>{formatProfit(profit, homegame.currency)}</span>
+        <span className={cn('font-semibold tabular-nums', profit >= 0 ? 'profit' : 'loss')}>{formatProfit(profit, homegame.currency)}</span>
       )}
-      <span className="shrink-0 text-xs font-medium text-gold">Switch</span>
+      <ArrowLeftRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
     </button>
   );
 }

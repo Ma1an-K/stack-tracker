@@ -4,9 +4,6 @@ import { PlayerData } from './PlayerInput';
 import { BoardData } from './BoardInput';
 import { determineWinners, evaluateBestHand, GameMode, PlayerResult, HAND_RANK_NAMES } from '@/lib/poker/evaluator';
 import { calculateSidepots, Pot } from '@/lib/poker/sidepots';
-import { Card as UICard, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Trophy, Coins, TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface ResultsDisplayProps {
@@ -27,11 +24,7 @@ export function ResultsDisplay({ players, boards, mode }: ResultsDisplayProps) {
   
   if (validPlayers.length < 2) {
     return (
-      <UICard>
-        <CardContent className="py-8 sm:py-8 text-center text-muted-foreground">
-          Add at least 2 players with hole cards to see results
-        </CardContent>
-      </UICard>
+      <p className="text-muted-foreground">Add at least 2 players with hole cards to see results</p>
     );
   }
   
@@ -83,46 +76,33 @@ export function ResultsDisplay({ players, boards, mode }: ResultsDisplayProps) {
   const chipMovements = calculateChipMovements(validPlayers, pots, boardResults, mode);
   
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {/* Pots Summary */}
-      <UICard>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-sm flex items-center gap-2">
-            <Coins className="w-4 h-4 text-gold" aria-hidden="true" />
-            Pot Structure
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-2">
+      <section>
+        <h3 className="section-header mb-1">Pots</h3>
           {pots.map((pot, i) => (
-            <div key={i} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
-              <span className="text-sm font-medium">{pot.name}</span>
-              <div className="flex items-center gap-2">
+            <div key={i} className="flex items-center justify-between py-2">
+              <span>{pot.name}</span>
+              <div className="flex items-baseline gap-4">
                 <span className="text-sm text-muted-foreground">
                   {pot.eligiblePlayerIds.length} players
                 </span>
-                <Badge variant="secondary">{pot.amount}</Badge>
+                <span className="min-w-[3.5rem] text-right font-semibold tabular-nums">{pot.amount}</span>
               </div>
             </div>
           ))}
-          <div className="flex items-center justify-between pt-2 font-semibold">
+          <div className="flex items-center justify-between py-2 font-semibold">
             <span>Total</span>
-            <Badge>
-              {pots.reduce((sum, p) => sum + p.amount, 0)}
-            </Badge>
+            <span className="tabular-nums">{pots.reduce((sum, p) => sum + p.amount, 0)}</span>
           </div>
-        </CardContent>
-      </UICard>
+      </section>
       
       {/* Results per Board */}
       {boardResults.map((result, boardIdx) => (
-        <UICard key={boardIdx}>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2">
-              <Trophy className="w-4 h-4 text-gold" aria-hidden="true" />
-              {boards.length === 1 ? 'Results' : `Runout ${boardIdx + 1}`}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        <section key={boardIdx}>
+          <h3 className="section-header mb-2">
+            {boards.length === 1 ? 'Hands' : `Runout ${boardIdx + 1}`}
+          </h3>
             {result.boardCards.length < 3 ? (
               <p className="text-sm text-muted-foreground">
                 Need at least a flop (3 cards) to evaluate
@@ -145,14 +125,10 @@ export function ResultsDisplay({ players, boards, mode }: ResultsDisplayProps) {
                     return (
                       <div
                         key={pr.playerId}
-                        className={cn(
-                          'flex items-center justify-between p-2 rounded-md',
-                          pr.isWinner && 'bg-success/10 border border-success/30'
-                        )}
+                        className="flex items-center justify-between gap-3 py-1.5"
                       >
                         <div className="flex items-center gap-2">
-                          {pr.isWinner && <Trophy className="w-4 h-4 text-success" />}
-                          <span className="font-medium text-sm">{player.name}</span>
+                          <span className="font-semibold">{player.name}</span>
                           <div className="flex gap-0.5">
                             {player.holeCards.map((card, i) => (
                               <CardDisplay key={`${card}-${i}`} card={card} size="sm" />
@@ -162,10 +138,11 @@ export function ResultsDisplay({ players, boards, mode }: ResultsDisplayProps) {
                         <div className="text-right">
                           {pr.hand ? (
                             <>
-                              <div className="text-sm font-medium">
+                              <div className={cn('font-semibold', pr.isWinner && 'profit')}>
+                                {pr.isWinner && (pr.isTied ? 'Splits with ' : 'Wins with ')}
                                 {HAND_RANK_NAMES[pr.hand.handRank]}
                               </div>
-                              <div className="text-xs text-muted-foreground">
+                              <div className="text-sm text-muted-foreground">
                                 {pr.hand.description}
                               </div>
                             </>
@@ -181,52 +158,30 @@ export function ResultsDisplay({ players, boards, mode }: ResultsDisplayProps) {
                 </div>
               </div>
             )}
-          </CardContent>
-        </UICard>
+        </section>
       ))}
       
       {/* Final Chip Movements */}
       {Object.keys(chipMovements).length > 0 && (
-        <UICard>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm">Final Chip Movements</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-2">
+        <section>
+          <h3 className="section-header mb-1">What everyone ends up with</h3>
               {validPlayers.map(player => {
                 const movement = Math.round(chipMovements[player.id] || 0);
                 const net = movement - player.stackSize;
                 
                 return (
-                  <div key={player.id} className="flex items-center justify-between py-2 border-b border-border/50 last:border-0">
-                    <span className="font-medium">{player.name}</span>
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground">
-                        Invested: {player.stackSize}
-                      </span>
-                      <span className="text-sm text-muted-foreground">→</span>
-                      <span className="text-sm">
-                        Won: {movement}
-                      </span>
-                      <Badge
-                        variant={net > 0 ? 'default' : net < 0 ? 'destructive' : 'secondary'}
-                        className={cn(
-                          'min-w-[60px] justify-center',
-                          net > 0 && 'bg-success hover:bg-success/90'
-                        )}
-                      >
-                        {net > 0 && <TrendingUp className="w-3 h-3 mr-1" />}
-                        {net < 0 && <TrendingDown className="w-3 h-3 mr-1" />}
-                        {net === 0 && <Minus className="w-3 h-3 mr-1" />}
+                  <div key={player.id} className="flex items-center justify-between gap-3 py-2">
+                    <span className="font-semibold">{player.name}</span>
+                    <div className="flex items-baseline gap-4 tabular-nums">
+                      <span className="text-sm text-muted-foreground">Put in {player.stackSize}, got {movement}</span>
+                      <span className={cn('min-w-[3.5rem] text-right font-semibold', net > 0 ? 'profit' : net < 0 ? 'loss' : 'text-muted-foreground')}>
                         {net > 0 ? '+' : ''}{net}
-                      </Badge>
+                      </span>
                     </div>
                   </div>
                 );
               })}
-            </div>
-          </CardContent>
-        </UICard>
+        </section>
       )}
     </div>
   );

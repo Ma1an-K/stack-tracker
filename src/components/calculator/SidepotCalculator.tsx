@@ -8,7 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Calculator, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 
 function createInitialPlayers(): PlayerData[] {
   return [
@@ -55,7 +55,7 @@ export function SidepotCalculator() {
   const maxPerCard = doubleDeck ? 2 : 1;
   
   return (
-    <div className="space-y-6">
+    <div className="space-y-7">
       {/* Mode Selection */}
       <div className="flex flex-wrap items-center gap-2">
         <Tabs value={mode} onValueChange={(v) => setMode(v as GameMode)}>
@@ -65,17 +65,17 @@ export function SidepotCalculator() {
           </TabsList>
         </Tabs>
 
-        <div className="flex items-center gap-3 ml-auto">
+        <div className="flex items-center w-full justify-between gap-3 sm:ml-auto sm:w-auto">
           <div className="flex items-center gap-2">
-            <Label htmlFor="double-deck" className="text-xs text-muted-foreground whitespace-nowrap">2 Decks</Label>
+            <Label htmlFor="double-deck" className="text-sm font-normal text-muted-foreground whitespace-nowrap">2 decks</Label>
             <Switch
               id="double-deck"
               checked={doubleDeck}
               onCheckedChange={setDoubleDeck}
             />
           </div>
-          <Button variant="outline" size="sm" onClick={reset}>
-            <RotateCcw className="w-4 h-4 mr-2" />
+          <Button variant="secondary" size="sm" onClick={reset}>
+            <RotateCcw />
             Reset
           </Button>
         </div>
@@ -110,11 +110,8 @@ export function SidepotCalculator() {
       </div>
       
       {/* Results Section */}
-      <div className="pt-4 border-t border-border">
-        <h2 className="font-display text-2xl font-semibold mb-4 flex items-center gap-2">
-          <Calculator className="w-5 h-5 text-gold" aria-hidden="true" />
-          Results
-        </h2>
+      <div className="pt-2">
+        <h2 className="font-display mb-3 text-2xl">Results</h2>
         <ResultsDisplay players={players} boards={boards} mode={mode} />
       </div>
     </div>

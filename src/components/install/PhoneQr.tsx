@@ -39,7 +39,7 @@ export function PhoneQr({ url }: PhoneQrProps) {
   }, [url]);
 
   return (
-    <div className="w-[200px] rounded-[var(--radius)] border border-border bg-card p-4 text-center">
+    <div className="w-[200px] rounded-[1.25rem] bg-card p-4 text-center">
       <div
         aria-hidden="true"
         className="mx-auto mb-3 h-[144px] w-[144px] rounded-lg bg-foreground p-2.5 [&>svg]:block [&>svg]:h-full [&>svg]:w-full"

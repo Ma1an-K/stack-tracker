@@ -14,9 +14,10 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
-import { Trash2, Users, ArrowLeft } from 'lucide-react';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
-import { EmptyState } from '@/components/common/EmptyState';
+import { Trash2 } from 'lucide-react';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
 import { SetupView } from '@/components/live/SetupView';
 import { TrackerView } from '@/components/live/TrackerView';
 import { useHomegameLiveController } from '@/components/live/useHomegameLiveController';
@@ -29,7 +30,7 @@ function DiscardButton() {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
-        <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-destructive">
+        <Button variant="inkQuiet" size="sm">
           <Trash2 />
           Discard
         </Button>
@@ -59,7 +60,6 @@ function DiscardButton() {
 }
 
 export function LiveSessionPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { homegame } = useAuthContext();
   const { liveSession, loading, start } = useLiveSession();
@@ -67,48 +67,28 @@ export function LiveSessionPage() {
   const { players, activePlayers, loading: playersLoading } = playersApi;
   const controller = useHomegameLiveController(playersApi);
 
-  // Back must never leave the app on a deep link or cold PWA start.
-  const goBack = () => {
-    const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
-    if (idx > 0) navigate(-1);
-    else navigate('/');
-  };
+  if ((loading && !liveSession) || (playersLoading && players.length === 0)) return <GoldSkeleton title={liveSession ? 'Live game' : 'Start a live game'} height="h-56" />;
 
-  if ((loading && !liveSession) || (playersLoading && players.length === 0)) return <PageSkeleton rows={4} hero />;
+  if (controller) return <TrackerView controller={controller} title="Live game" backTo="/" action={<DiscardButton />} />;
+
+  if (activePlayers.length < 2) {
+    return (
+      <GoldPage>
+        <GoldHeader scene="setup-empty" title="Seat at least two players" subtitle="A live game needs two or more active players in this homegame." backTo="/">
+          <Button asChild variant="ink" className="mt-5 h-[3.375rem] w-full text-base">
+            <Link to="/players">Go to Players</Link>
+          </Button>
+        </GoldHeader>
+      </GoldPage>
+    );
+  }
 
   return (
-    <div className="space-y-6">
-      <header className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" className="-ml-3 shrink-0" onClick={goBack} aria-label="Back">
-          <ArrowLeft className="!size-5" />
-        </Button>
-        <div className="min-w-0 flex-1">
-          <p className="section-header">{homegame?.name}</p>
-          <h1 className="page-title truncate">{liveSession ? 'Live game' : 'Start a live game'}</h1>
-        </div>
-        {liveSession && <DiscardButton />}
-      </header>
-
-      {controller ? (
-        <TrackerView controller={controller} />
-      ) : activePlayers.length < 2 ? (
-        <EmptyState
-          icon={Users}
-          title="Seat at least two players"
-          description="A live game needs two or more active players in this homegame."
-          action={
-            <Button asChild>
-              <Link to="/players">Go to Players</Link>
-            </Button>
-          }
-        />
-      ) : (
-        <SetupView
-          players={activePlayers}
-          onStart={start}
-          initialSelected={searchParams.get('seat') === 'all' ? activePlayers.map(p => p.id) : undefined}
-        />
-      )}
-    </div>
+    <SetupView
+      players={activePlayers}
+      onStart={start}
+      currency={homegame?.currency}
+      initialSelected={searchParams.get('seat') === 'all' ? activePlayers.map(p => p.id) : undefined}
+    />
   );
 }

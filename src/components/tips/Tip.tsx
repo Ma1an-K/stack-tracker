@@ -25,7 +25,7 @@ export function Tip({ title, children, onDismiss, anchor, className }: TipProps)
       role="note"
       aria-labelledby={title ? titleId : undefined}
       className={cn(
-        'rounded-xl border border-gold/45 bg-popover px-4 py-3.5 text-popover-foreground shadow-[0_20px_40px_-12px_#000] animate-in fade-in slide-in-from-bottom-1 duration-200',
+        'rounded-[1.25rem] bg-popover px-4 py-3.5 text-popover-foreground animate-in fade-in slide-in-from-bottom-1 duration-200',
         floating && [
           'fixed z-[60] w-[min(250px,calc(100vw-2rem))]',
           // Phone: centred above the raised + in the tab bar.
@@ -41,8 +41,8 @@ export function Tip({ title, children, onDismiss, anchor, className }: TipProps)
           aria-hidden="true"
           className={cn(
             'absolute h-3 w-3 rotate-45 bg-popover',
-            '-bottom-[7px] left-1/2 -translate-x-1/2 border-b border-r border-gold/45',
-            'md:bottom-auto md:-left-[7px] md:top-5 md:translate-x-0 md:border-b md:border-l md:border-r-0'
+            '-bottom-[5px] left-1/2 -translate-x-1/2',
+            'md:bottom-auto md:-left-[5px] md:top-5 md:translate-x-0'
           )}
         />
       )}
@@ -51,7 +51,7 @@ export function Tip({ title, children, onDismiss, anchor, className }: TipProps)
           {title}
         </p>
       )}
-      <p className="mb-2.5 text-[0.8125rem] text-muted-foreground">{children}</p>
+      <p className="mb-2.5 text-sm text-muted-foreground">{children}</p>
       <Button size="sm" className="h-11 px-4" onClick={onDismiss}>
         Got it
       </Button>

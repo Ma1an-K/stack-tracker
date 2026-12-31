@@ -1,5 +1,7 @@
 # Stack Tracker — Variant C design direction: "Private Salon"
 
+> Replaced by [Gold from the top](docs/design/gold-from-the-top.md), which every page now follows. Kept as a record.
+
 Design authority: **UI UX Pro Max** (`.claude/skills/ui-ux-pro-max`, local search scripts only, run offline with `python3`).
 Branch `redesign/c-ui-ux-pro-max`. UI layer only: no Supabase calls, hooks, types, routes or auth logic changed.
 

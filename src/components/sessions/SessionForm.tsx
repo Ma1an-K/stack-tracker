@@ -1,5 +1,5 @@
 import { PlayerChip } from '@/components/players/PlayerChip';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActionError, Player, SessionPaymentInput, SessionWithPlayers } from '@/types/database';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,9 @@ import { format } from 'date-fns';
 import { toast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
+import { BigMoney } from '@/components/gold/BigMoney';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { formatCurrency } from '@/lib/settlement/format';
 import { isBalanced, roundToCent } from '@/lib/settlement/settle';
 
 interface PlayerEntry {
@@ -43,9 +46,11 @@ interface SessionFormProps {
   initialNotes?: string;
   /** Homegame currency symbol for totals (display only). */
   currency?: string;
+  /** Puts the form's running total on gold at the top of the page. Leave out inside a dialog. */
+  top?: { title: string; subtitle?: string; extra?: ReactNode };
 }
 
-export function SessionForm({ players, existingSession, onSubmit, onCancel, onAddPlayer, initialPlayers, initialPayments, initialNotes, currency = '$' }: SessionFormProps) {
+export function SessionForm({ players, existingSession, onSubmit, onCancel, onAddPlayer, initialPlayers, initialPayments, initialNotes, currency = '$', top }: SessionFormProps) {
   const isMobile = useIsMobile();
   const [date, setDate] = useState(
     existingSession?.date || format(new Date(), 'yyyy-MM-dd')
@@ -245,7 +250,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
 
   const hasEmpty = selectedPlayers.some(p => p.buy_in === '' || p.cash_out === '');
   const diff = totalBuyIn - totalCashOut;
-  const money = (n: number) => `${currency}${Math.abs(n).toFixed(2)}`;
+  const money = (n: number) => formatCurrency(n, currency);
   const status: { tone: 'muted' | 'bad' | 'good'; text: string } =
     selectedPlayers.length < 2
       ? { tone: 'muted', text: `Add ${2 - selectedPlayers.length} more player${selectedPlayers.length === 1 ? '' : 's'}` }
@@ -253,12 +258,24 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
         ? { tone: 'muted', text: 'Fill in every buy-in and cash-out' }
         : !balanced
           ? { tone: 'bad', text: `Off by ${money(diff)}: cash-outs ${diff > 0 ? 'short' : 'over'}` }
-          : { tone: 'good', text: `Balanced · ${money(totalBuyIn)} in play` };
+          : { tone: 'good', text: `Balanced, ${money(totalBuyIn)} in play` };
   const fieldH = isMobile ? 'h-12' : 'h-11';
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <section className="surface space-y-4 p-4 sm:p-5">
+    <form onSubmit={handleSubmit} className="space-y-8">
+      {top && (
+        <GoldHeader
+          scene="session-form"
+          title={top.title}
+          subtitle={top.subtitle}
+          chips={selectedPlayers.map((p) => ({ id: p.player_id, name: getPlayerName(p.player_id) }))}
+        >
+          {top.extra}
+          <p className="mt-4 font-semibold">{status.tone === 'good' ? 'Balanced' : totalBuyIn === 0 ? 'Buy-ins' : diff < 0 ? 'Cashed out too much' : 'Left to cash out'}</p>
+          <p className="big-money-fit mt-3"><BigMoney value={status.tone === 'good' ? totalBuyIn : Math.abs(roundToCent(diff))} currency={currency} /></p>
+        </GoldHeader>
+      )}
+      <section className={cn('space-y-4', top && 'row-in !mt-6')}>
         <h2 className="section-header">{existingSession ? 'Session details' : 'When'}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
@@ -286,7 +303,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
         </div>
       </section>
 
-      <section className="surface space-y-4 p-4 sm:p-5">
+      <section className={cn('space-y-4', top && 'row-in')}>
         <div className="flex items-center justify-between">
           <h2 className="section-header">Players</h2>
           {availablePlayers.length > 1 ? (
@@ -306,7 +323,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
                 key={player.id}
                 type="button"
                 onClick={() => addPlayer(player.id)}
-                className="pressable inline-flex h-11 items-center gap-1.5 rounded-full border border-border/80 bg-secondary/70 px-4 text-sm font-medium hover:border-gold/40 hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="pressable inline-flex h-11 items-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-medium hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <PlayerChip id={player.id} name={player.name} size={30} className="-ml-2.5" />
                 {player.name}
@@ -318,7 +335,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
                 type="button"
                 onClick={() => setShowAddPlayer(!showAddPlayer)}
                 aria-expanded={showAddPlayer}
-                className="pressable inline-flex h-11 items-center gap-1.5 rounded-full border border-dashed border-gold/40 px-4 text-sm font-medium text-gold hover:bg-gold/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="pressable inline-flex h-11 items-center gap-1.5 rounded-full bg-secondary/60 px-4 text-sm font-medium text-gold hover:bg-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <UserPlus className="h-4 w-4" aria-hidden="true" />
                 New player
@@ -328,7 +345,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
         )}
 
         {showAddPlayer && onAddPlayer && (
-          <div className="flex gap-2 rounded-xl border border-dashed border-gold/30 bg-muted/40 p-2.5">
+          <div className="flex gap-2">
             <Input
               placeholder="Player name"
               aria-label="New player name"
@@ -364,25 +381,25 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
         )}
 
         {selectedPlayers.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-border py-6 text-center text-sm text-muted-foreground">
+          <p className="py-2 text-sm text-muted-foreground">
             Tap a name above to seat them
           </p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-6 pt-1">
             {selectedPlayers.map((entry) => {
               const bi = parseFloat(entry.buy_in);
               const co = parseFloat(entry.cash_out);
               const net = !isNaN(bi) && !isNaN(co) ? co - bi : null;
               return (
-                <li key={entry.player_id} className="rounded-xl border border-border/60 bg-muted/40 p-3">
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                      <PlayerChip id={entry.player_id} name={getPlayerName(entry.player_id)} size={32} />
+                <li key={entry.player_id}>
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
+                    <span className="flex min-w-0 items-center gap-3 text-base font-semibold">
+                      <PlayerChip id={entry.player_id} name={getPlayerName(entry.player_id)} size={36} />
                       <span className="truncate">{getPlayerName(entry.player_id)}</span>
                     </span>
                     <span className="flex items-center gap-1">
                       {net !== null && (
-                        <span className={cn('text-sm font-semibold tabular-nums', net >= 0 ? 'profit' : 'loss')}>
+                        <span className={cn('font-semibold tabular-nums', net >= 0 ? 'profit' : 'loss')}>
                           {net >= 0 ? '+' : '-'}{money(net)}
                         </span>
                       )}
@@ -400,7 +417,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <label className="space-y-1">
-                      <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">Buy-in</span>
+                      <span className="block text-sm text-muted-foreground">Buy-in</span>
                       <Input
                         type="number"
                         inputMode="decimal"
@@ -416,7 +433,7 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
                       />
                     </label>
                     <label className="space-y-1">
-                      <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">Cash-out</span>
+                      <span className="block text-sm text-muted-foreground">Cash-out</span>
                       <Input
                         type="number"
                         inputMode="decimal"
@@ -439,13 +456,13 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
         )}
 
         {selectedPlayers.length > 0 && (
-          <dl className="grid grid-cols-2 gap-2 border-t border-border/50 pt-4 text-sm">
-            <div className="rounded-xl bg-muted/40 px-3 py-2">
-              <dt className="text-[0.6875rem] uppercase tracking-[0.1em] text-muted-foreground">Total buy-in</dt>
+          <dl className="grid grid-cols-2 gap-2 pt-2">
+            <div>
+              <dt className="text-sm text-muted-foreground">Total buy-in</dt>
               <dd className="font-semibold tabular-nums">{money(totalBuyIn)}</dd>
             </div>
-            <div className="rounded-xl bg-muted/40 px-3 py-2">
-              <dt className="text-[0.6875rem] uppercase tracking-[0.1em] text-muted-foreground">Total cash-out</dt>
+            <div>
+              <dt className="text-sm text-muted-foreground">Total cash-out</dt>
               <dd className="font-semibold tabular-nums">{money(totalCashOut)}</dd>
             </div>
           </dl>
@@ -453,24 +470,24 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
       </section>
 
       {selectedPlayers.length >= 2 && (
-        <section className="surface space-y-3 p-4 sm:p-5">
+        <section className="space-y-3">
           <div className="flex items-center justify-between gap-2">
             <h2 className="section-header">Paid during the game</h2>
-            <Button type="button" variant="outline" size="sm" onClick={addPayment} className="border-dashed">
+            <Button type="button" variant="secondary" size="sm" onClick={addPayment}>
               <Plus />
               Add payment
             </Button>
           </div>
-          <p className="text-xs text-muted-foreground">
+          <p className="text-sm text-muted-foreground">
             Cash that already changed hands, like someone paying their loss before leaving. It is subtracted from the settlements.
           </p>
           {payments.length > 0 && (
-            <ul className="space-y-2">
+            <ul className="space-y-6 pt-2">
               {payments.map(entry => (
-                <li key={entry.key} className="space-y-2 rounded-xl border border-border/60 bg-muted/40 p-3">
+                <li key={entry.key} className="space-y-2">
                   <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
                     <div className="min-w-0 space-y-1">
-                      <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">From</span>
+                      <span className="block text-sm text-muted-foreground">From</span>
                       <Select value={entry.from_player_id} onValueChange={v => updatePayment(entry.key, 'from_player_id', v)}>
                         <SelectTrigger className={fieldH} aria-label="Payer">
                           <SelectValue placeholder="Payer" />
@@ -484,9 +501,9 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
                         </SelectContent>
                       </Select>
                     </div>
-                    <ArrowRight className="mb-3.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+                    <ArrowRight className="mb-3.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
                     <div className="min-w-0 space-y-1">
-                      <span className="block text-[0.6875rem] font-medium uppercase tracking-[0.1em] text-muted-foreground">To</span>
+                      <span className="block text-sm text-muted-foreground">To</span>
                       <Select value={entry.to_player_id} onValueChange={v => updatePayment(entry.key, 'to_player_id', v)}>
                         <SelectTrigger className={fieldH} aria-label="Recipient">
                           <SelectValue placeholder="Recipient" />
@@ -535,15 +552,12 @@ export function SessionForm({ players, existingSession, onSubmit, onCancel, onAd
 
       {/* Sticky action bar with a live explanation of what's missing */}
       <div
-        className={cn(
-          'sticky z-10 -mx-1 rounded-2xl border border-border/70 bg-[hsl(var(--popover)/0.92)] p-2.5 shadow-[0_16px_40px_-16px_hsl(0_0%_0%/0.95)] backdrop-blur-xl',
-          'bottom-0'
-        )}
+        className={cn('action-bar', !top && '!bg-popover before:hidden after:hidden')}
       >
         <p
           role="status"
           className={cn(
-            'mb-2 flex items-center justify-center gap-1.5 text-[0.8125rem] font-medium',
+            'mb-2 flex items-center justify-center gap-1.5 text-sm font-medium',
             status.tone === 'good' ? 'text-success' : status.tone === 'bad' ? 'text-destructive' : 'text-muted-foreground'
           )}
         >

@@ -1,14 +1,14 @@
 import { useAuthContext } from '@/contexts/AuthContext';
 import { useHomegameMembers } from '@/hooks/useHomegameMembers';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardDescription } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { usePlayers } from '@/hooks/usePlayers';
 import { PlayerChip } from '@/components/players/PlayerChip';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Users, UserMinus, Crown, Shield, ShieldOff } from 'lucide-react';
-import { PageHeader } from '@/components/common/PageHeader';
-import { PageSkeleton } from '@/components/common/PageSkeleton';
+import { UserMinus, Shield, ShieldOff } from 'lucide-react';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
+import { GoldSkeleton } from '@/components/gold/GoldSkeleton';
+import { at } from '@/lib/gold/at';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -35,70 +35,55 @@ export function MembersPage() {
   // Only the original owner can promote/demote
   const isOriginalOwner = currentHomegame?.role === 'owner';
 
-  if (loading) return <PageSkeleton rows={5} />;
+  if (loading) return <GoldSkeleton title="Members" />;
 
-  const getRoleBadge = (role: string) => {
-    switch (role) {
-      case 'owner':
-        return <Badge className="gap-1"><Crown className="h-3 w-3" aria-hidden="true" /> Owner</Badge>;
-      case 'admin':
-        return <Badge variant="outline" className="gap-1 border-gold/30 text-gold"><Shield className="h-3 w-3" aria-hidden="true" /> Admin</Badge>;
-      default:
-        return <Badge variant="outline">Member</Badge>;
-    }
-  };
+  const roleName: Record<string, string> = { owner: 'Owner', admin: 'Admin' };
 
   return (
-    <div className="space-y-6">
-      <PageHeader eyebrow={homegame?.name} title="Members" subtitle={`${members.length} ${members.length === 1 ? 'person' : 'people'} at this table`} />
+    <GoldPage>
+      <GoldHeader
+        scene="members"
+        title="Members"
+        subtitle={`${members.length} ${members.length === 1 ? 'person' : 'people'} at this table`}
+        chips={members.flatMap((m) => players.filter((p) => p.user_id === m.user_id))}
+      />
 
-      <Card>
-        <CardHeader>
-          <h2 className="text-base font-semibold leading-none tracking-tight section-header">All members</h2>
-          <CardDescription>
-            {isOriginalOwner 
-              ? 'Manage members and their permissions. Admins can do everything owners can.' 
-              : isOwner 
-                ? 'You have admin access to this homegame'
-                : 'See who else is in this homegame'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+      <section className="row-in pt-4" aria-label="Members">
           {members.length === 0 ? (
-            <p className="text-muted-foreground text-center py-8">
+            <p className="py-4 text-muted-foreground">
               No members yet.
             </p>
           ) : (
-            <div className="space-y-3">
+            <div>
               {members.map((member) => {
                 // Only a member who has claimed a Player has a chip.
                 const player = players.find((p) => p.user_id === member.user_id);
                 return (
                 <div
                   key={member.id}
-                  className="flex min-h-[64px] items-center gap-3 rounded-xl border border-border/50 bg-muted/40 p-3"
+                  className="flex min-h-[64px] items-center gap-3.5 py-2"
                 >
                   {player ? (
                     <PlayerChip id={player.id} name={player.name} size={40} />
                   ) : (
                     <Avatar className="flex-shrink-0">
-                      <AvatarFallback className="bg-gold/10 font-display text-lg text-gold">
+                      <AvatarFallback className="bg-secondary font-semibold">
                         {member.profile?.username?.charAt(0).toUpperCase() || '?'}
                       </AvatarFallback>
                     </Avatar>
                   )}
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-medium truncate max-w-full">
+                    <div className="flex items-baseline gap-2">
+                      <span className="truncate text-base font-semibold">
                         {member.profile?.display_name || member.profile?.username || 'Unknown'}
                       </span>
                       {member.user_id === user?.id && (
-                        <Badge variant="outline" className="flex-shrink-0">You</Badge>
+                        <span className="shrink-0 text-sm text-gold">You</span>
                       )}
-                      <div className="flex-shrink-0">{getRoleBadge(member.role)}</div>
+                      {roleName[member.role] && <span className="shrink-0 text-sm text-muted-foreground">{roleName[member.role]}</span>}
                     </div>
-                    <span className="text-xs text-muted-foreground font-mono block truncate">
+                    <span className="block truncate text-sm text-muted-foreground">
                       {member.profile?.username}#{member.profile?.discriminator}
                     </span>
                   </div>
@@ -140,7 +125,7 @@ export function MembersPage() {
                     {isOwner && member.role !== 'owner' && member.user_id !== user?.id && (
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon" aria-label="Remove member" className="text-destructive hover:text-destructive">
+                          <Button variant="ghost" size="icon" aria-label="Remove member" className="text-muted-foreground hover:text-destructive">
                             <UserMinus />
                           </Button>
                         </AlertDialogTrigger>
@@ -170,32 +155,23 @@ export function MembersPage() {
               })}
             </div>
           )}
-        </CardContent>
-      </Card>
+      </section>
 
-      {/* Permission info card */}
-      <Card>
-        <CardContent className="pt-4 sm:pt-5">
-          <h2 className="section-header mb-3">Permission levels</h2>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-center gap-2">
-              <Crown className="h-4 w-4 text-gold" aria-hidden="true" />
-              <span className="font-medium">Owner</span>
-              <span className="text-muted-foreground">— Full control, can promote admins</span>
+      <section className="row-in pt-8" style={at(2)} aria-labelledby="roles-title">
+        <h2 id="roles-title" className="section-header">Who can do what</h2>
+        <dl className="mt-3 space-y-3">
+          {[
+            ['Owner', 'Everything, and picks the admins.'],
+            ['Admin', 'Everything except picking admins.'],
+            ['Member', 'Sees everything and logs sessions.'],
+          ].map(([role, can]) => (
+            <div key={role} className="grid grid-cols-[5.5rem_1fr]">
+              <dt className="font-semibold">{role}</dt>
+              <dd className="text-muted-foreground">{can}</dd>
             </div>
-            <div className="flex items-center gap-2">
-              <Shield className="h-4 w-4 text-gold" aria-hidden="true" />
-              <span className="font-medium">Admin</span>
-              <span className="text-muted-foreground">— All owner permissions except promoting admins</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-muted-foreground" />
-              <span className="font-medium">Member</span>
-              <span className="text-muted-foreground">— Can view and log sessions</span>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+          ))}
+        </dl>
+      </section>
+    </GoldPage>
   );
 }

@@ -102,7 +102,7 @@ export function GetTheApp({ variant, inviteCode, onContinue, onDismiss }: GetThe
 
   if (variant === 'banner') {
     return (
-      <div className="flex items-center gap-2.5 rounded-xl border border-gold/35 bg-gold/10 py-1 pl-3 pr-1 text-[0.8125rem]">
+      <div className="flex items-center gap-2.5 rounded-2xl bg-card py-1 pl-3 pr-1 text-sm">
         <img src={APP_ICON} alt="" className="h-7 w-7 rounded-[7px]" />
         <span className="flex-1">Put Stack Tracker on your Home Screen</span>
         <Button variant="ghost" size="sm" className="h-11 px-2 text-gold" onClick={install}>

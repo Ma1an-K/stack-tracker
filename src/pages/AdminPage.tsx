@@ -1,5 +1,5 @@
 import { Fragment, useCallback, useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { GoldSheet } from "@/components/gold/GoldSheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -65,27 +65,25 @@ function ErrorNote({ message }: { message: string }) {
 
 function Tiles() {
   const { data, error } = useApi<Overview>("overview");
-  if (error) return <ErrorNote message={error} />;
+  if (error) return <p role="alert" className="mt-6 font-medium">{error}</p>;
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+    <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4 lg:grid-cols-8">
       {TILES.map(([label, key]) => (
-        <Card key={key}>
-          <CardContent className="p-4">
-            <div className="text-[0.6875rem] uppercase tracking-[0.1em] text-muted-foreground">{label}</div>
-            <div className="font-display text-2xl font-semibold tabular-nums text-gold">{data ? data[key] ?? 0 : "…"}</div>
-          </CardContent>
-        </Card>
+        <div key={key} className="flex flex-col-reverse">
+          <dt className="text-sm">{label}</dt>
+          <dd className="text-3xl font-bold tabular-nums tracking-tight">{data ? data[key] ?? 0 : "…"}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
 function Homegames() {
   const { data, error } = useApi<Homegame[]>("homegames");
   return (
-    <Card>
-      <CardHeader><CardTitle>Active homegames</CardTitle></CardHeader>
-      <CardContent>
+    <section>
+      <h2 className="section-header mb-2">Active homegames</h2>
+      <div>
         {error ? <ErrorNote message={error} /> : (
           <div className="overflow-x-auto">
             <Table>
@@ -114,8 +112,8 @@ function Homegames() {
             </Table>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -126,25 +124,25 @@ const ACTIVITY_GROUPS: [keyof Activity, string][] = [
 function RecentActivity() {
   const { data, error } = useApi<Activity>("activity");
   return (
-    <Card>
-      <CardHeader><CardTitle>Recent activity</CardTitle></CardHeader>
-      <CardContent className="grid gap-4 sm:grid-cols-2">
+    <section>
+      <h2 className="section-header mb-3">Recent activity</h2>
+      <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
         {error ? <ErrorNote message={error} /> : ACTIVITY_GROUPS.map(([key, title]) => (
           <div key={key}>
-            <h3 className="section-header mb-2">{title}</h3>
+            <h3 className="mb-1 font-medium">{title}</h3>
             <ul className="space-y-1 text-sm">
               {(data?.[key] ?? []).map((a, i) => (
                 <li key={i}>
                   <span className="font-medium">{a.label}</span>{" "}
-                  <span className="text-muted-foreground">{a.detail} · {fmt(a.at)}</span>
+                  <span className="text-muted-foreground">{a.detail}, {fmt(a.at)}</span>
                 </li>
               ))}
               {data && data[key].length === 0 && <li className="text-muted-foreground">Nothing yet</li>}
             </ul>
           </div>
         ))}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
@@ -165,18 +163,18 @@ function IssueLog() {
   };
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-        <CardTitle>Issue log</CardTitle>
+    <section>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="section-header">Issue log</h2>
         <div className="flex gap-1">
           {(["open", "fixed", "all"] as Filter[]).map((f) => (
-            <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
+            <Button key={f} size="sm" variant={filter === f ? "default" : "ghost"} aria-pressed={filter === f} onClick={() => setFilter(f)}>
               {f[0].toUpperCase() + f.slice(1)}
             </Button>
           ))}
         </div>
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         {(error || actionError) && <ErrorNote message={(error || actionError)!} />}
         <div className="overflow-x-auto">
           <Table>
@@ -200,7 +198,7 @@ function IssueLog() {
                     <TableCell>{r.user_label ?? "—"}</TableCell>
                     <TableCell>{r.homegame_name ?? "—"}</TableCell>
                     <TableCell>
-                      <Button size="sm" variant="outline" onClick={() => void toggle(r)}>
+                      <Button size="sm" variant="secondary" onClick={() => void toggle(r)}>
                         {r.fixed_at ? "Reopen" : "Mark fixed"}
                       </Button>
                     </TableCell>
@@ -221,20 +219,24 @@ function IssueLog() {
           </Table>
         </div>
         {data && data.length === 0 && <p className="mt-2 text-sm text-muted-foreground">No issues.</p>}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 }
 
 export default function AdminPage() {
   return (
-    <div className="min-h-screen bg-background p-4 text-foreground">
-      <div className="mx-auto max-w-6xl space-y-4">
+    <div className="min-h-dvh bg-background text-foreground">
+      <GoldSheet className="mx-auto max-w-6xl px-5 pt-8">
         <h1 className="page-title">Stack Tracker Admin</h1>
         <Tiles />
-        <Homegames />
-        <RecentActivity />
-        <IssueLog />
+      </GoldSheet>
+      <div className="black-sheet">
+        <main className="mx-auto max-w-6xl space-y-10 px-5 pb-12 pt-8">
+          <Homegames />
+          <RecentActivity />
+          <IssueLog />
+        </main>
       </div>
     </div>
   );

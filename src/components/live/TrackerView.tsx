@@ -1,16 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { format, parseISO } from 'date-fns';
+import { at } from '@/lib/gold/at';
+import { hopChip } from '@/lib/gold/stage';
 import { formatCurrency } from '@/lib/settlement/format';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Plus, MoreHorizontal, Trash2, Users, Clock, Flag, Radio, UserPlus, LogOut, Undo2, ArrowRight } from 'lucide-react';
-import { LivePulse } from '@/components/sessions/LivePulse';
+import { Plus, MoreHorizontal, Trash2, Flag, Radio, UserPlus, LogOut, Undo2, ArrowRight } from 'lucide-react';
+import { BigMoney } from '@/components/gold/BigMoney';
+import { GoldHeader } from '@/components/gold/GoldHeader';
+import { GoldPage } from '@/components/gold/GoldPage';
 import { PlayerChip } from '@/components/players/PlayerChip';
-import { CountUp } from '@/components/motion/CountUp';
 import { SwipeRow } from '@/components/motion/SwipeRow';
 import { pulse } from '@/lib/motion/pulse';
 import { BuyInField } from '@/components/sessions/BuyInField';
@@ -41,7 +44,18 @@ function useElapsed(startedAt: string | undefined) {
 /* Tracker — the running game                                          */
 /* ------------------------------------------------------------------ */
 
-export function TrackerView({ controller }: { controller: LiveGameController }) {
+interface TrackerViewProps {
+  controller: LiveGameController;
+  title: string;
+  /** Where Back goes on a cold start. */
+  backTo: string;
+  /** Beside the title. */
+  action?: ReactNode;
+  /** Shown under the gold, before the players. */
+  notice?: ReactNode;
+}
+
+export function TrackerView({ controller, title, backTo, action, notice }: TrackerViewProps) {
   const navigate = useNavigate();
   const {
     roster: players,
@@ -83,6 +97,12 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
   const lossOf = (sp: LiveGameController['players'][number]) =>
     sp.cash_out === undefined ? 0 : Number(sp.buy_in) - Number(sp.cash_out);
 
+  /** More money in: the player's chip jumps on the edge of the gold. */
+  const topUp = (id: string, amount: number) => {
+    addBuyIn(id, amount);
+    if (amount > 0) hopChip(id);
+  };
+
   const openPayment = (from = '', amount = '') => {
     setPayFrom(from);
     setPayTo('');
@@ -118,31 +138,27 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
   };
 
   return (
-    <div className="space-y-4">
-      <section className="relative overflow-hidden rounded-xl border border-gold/45 bg-[linear-gradient(135deg,hsl(var(--gold)/0.14),hsl(var(--card))_55%)] p-4 shadow-[0_0_32px_-12px_hsl(var(--gold)/0.55)]">
-        <div className="flex items-end justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <LivePulse />
-              <span className="section-header">Live</span>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.8125rem] text-muted-foreground">
-              <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" aria-hidden="true" />{elapsed}</span>
-              <span className="flex items-center gap-1"><Users className="h-3.5 w-3.5" aria-hidden="true" />{seatedCount} seated</span>
-              <span>since {format(parseISO(controller.startedAt), 'h:mm a')}</span>
-            </div>
-          </div>
-          <div className="shrink-0 text-right">
-            <div className="text-[0.6875rem] uppercase tracking-[0.12em] text-muted-foreground">On the table</div>
-            <div className="font-display text-[2.4rem] font-semibold leading-none tabular-nums text-gold"><CountUp value={totalPot} format={v => formatCurrency(v, currency)} /></div>
-          </div>
+    <GoldPage>
+      <GoldHeader
+        scene="live"
+        title={title}
+        backTo={backTo}
+        action={action}
+        chips={seated.filter(sp => sp.cash_out === undefined).map(sp => ({ id: sp.player_id, name: nameOf(sp.player_id) }))}
+      >
+        <div className="mt-3 flex justify-between font-semibold">
+          <span>On the table</span>
+          <span>{seatedCount} seated</span>
         </div>
-      </section>
+        <p className="big-money-fit mt-3"><BigMoney value={totalPot} currency={currency} fromZero /></p>
+        <p className="mt-3">{elapsed} in, since {format(parseISO(controller.startedAt), 'h:mm a')}</p>
+      </GoldHeader>
+      {notice}
 
-      <section className="surface space-y-2 p-3 sm:p-4">
-        <div className="flex items-center justify-between gap-2 px-1 pb-1">
+      <section className="row-in pt-5">
+        <div className="flex items-center justify-between gap-2">
           <h2 className="section-header">Buy-ins</h2>
-          <Button variant="outline" size="sm" className="border-dashed" onClick={() => setAddOpen(true)}>
+          <Button variant="secondary" size="sm" onClick={() => setAddOpen(true)}>
             <UserPlus />
             Add player
           </Button>
@@ -153,13 +169,13 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
           const left = sp.cash_out !== undefined;
           const name = nameOf(sp.player_id);
           return (
-            <div key={sp.player_id} className={cn('rounded-xl border border-border/60 bg-muted/40 p-3', left && 'opacity-80')}>
+            <div key={sp.player_id} className="pt-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-2.5 font-medium">
-                  <PlayerChip id={sp.player_id} name={name} size={36} className={cn(left && 'opacity-50 grayscale')} />
+                <span className="flex min-w-0 items-center gap-3 text-base font-semibold">
+                  <PlayerChip id={sp.player_id} name={name} size={40} className={cn(left && 'opacity-50 grayscale')} />
                   <span className="truncate">{name}</span>
                   {left && (
-                    <span className="shrink-0 rounded-full bg-secondary px-2 py-0.5 text-[0.6875rem] font-semibold uppercase tracking-wide text-muted-foreground">
+                    <span className="shrink-0 text-sm font-normal text-muted-foreground">
                       Left
                     </span>
                   )}
@@ -167,7 +183,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
                 {left ? (
                   <span className="text-sm tabular-nums">
                     <span className="text-muted-foreground">{formatCurrency(Number(sp.buy_in), currency)} → </span>
-                    <span className="font-semibold text-gold">{formatCurrency(Number(sp.cash_out), currency)}</span>
+                    <span className="text-base font-semibold">{formatCurrency(Number(sp.cash_out), currency)}</span>
                   </span>
                 ) : (
                   <BuyInField
@@ -179,7 +195,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
                 )}
               </div>
               {left ? (
-                <div className="mt-2 flex items-center gap-1.5">
+                <div className="mt-1.5 flex items-center gap-1.5">
                   <span className={cn('flex-1 text-[0.8125rem] font-medium tabular-nums', lossOf(sp) > 0 ? 'loss' : 'profit')}>
                     {lossOf(sp) > 0 ? `Down ${formatCurrency(lossOf(sp), currency)}` : `Up ${formatCurrency(-lossOf(sp), currency)}`}
                   </span>
@@ -211,10 +227,10 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
                 </div>
               ) : (
                 <>
-                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                  <div className="mt-2.5 grid grid-cols-4 gap-2">
                     <Button
                       variant="ghost"
-                      className="h-11 border border-border/60 px-0 text-muted-foreground tabular-nums"
+                      className="h-11 bg-secondary/50 px-0 text-muted-foreground tabular-nums"
                       onClick={() => addBuyIn(sp.player_id, -base)}
                       disabled={Number(sp.buy_in) <= 0}
                       aria-label={`Remove ${base} from ${name}`}
@@ -226,7 +242,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
                         key={amt}
                         variant="secondary"
                         className="h-11 px-0 tabular-nums"
-                        onClick={(e) => { pulse(e.currentTarget, 'buy-in'); addBuyIn(sp.player_id, amt); }}
+                        onClick={(e) => { pulse(e.currentTarget, 'buy-in'); topUp(sp.player_id, amt); }}
                         aria-label={`Add ${amt} to ${name}`}
                       >
                         <Plus className="!size-3.5 text-gold" aria-hidden="true" />
@@ -279,28 +295,28 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
           );
         })}
 
-        <dl className="grid grid-cols-2 gap-2 border-t border-border/50 px-1 pt-3 text-sm">
+        <dl className="grid grid-cols-2 gap-2 pt-6">
           <div>
-            <dt className="text-[0.6875rem] uppercase tracking-[0.1em] text-muted-foreground">Total buy-ins</dt>
+            <dt className="text-sm text-muted-foreground">Total buy-ins</dt>
             <dd className="font-semibold tabular-nums">{formatCurrency(totalBuyIn, currency)}</dd>
           </div>
           <div className="text-right">
-            <dt className="text-[0.6875rem] uppercase tracking-[0.1em] text-muted-foreground">On the table</dt>
+            <dt className="text-sm text-muted-foreground">On the table</dt>
             <dd className="font-semibold tabular-nums">{formatCurrency(totalPot, currency)}</dd>
           </div>
         </dl>
       </section>
 
-      <section className="surface space-y-2 p-3 sm:p-4">
-        <div className="flex items-center justify-between gap-2 px-1 pb-1">
+      <section className="row-in pt-8" style={at(1)}>
+        <div className="flex items-center justify-between gap-2">
           <h2 className="section-header">Payments</h2>
-          <Button variant="outline" size="sm" className="border-dashed" onClick={() => openPayment()}>
+          <Button variant="secondary" size="sm" onClick={() => openPayment()}>
             <Plus />
             Record payment
           </Button>
         </div>
         {payments.length === 0 ? (
-          <p className="px-1 pb-1 text-xs text-muted-foreground">
+          <p className="pt-1.5 text-sm text-muted-foreground">
             Cash that changes hands mid-game (like someone paying up before leaving) gets subtracted from the final settlement.
           </p>
         ) : (
@@ -309,14 +325,14 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               key={i}
               actionLabel="Remove"
               onAction={() => removePayment(i)}
-              className="flex min-h-[48px] items-center gap-2 rounded-xl bg-muted/40 pl-3 text-sm"
+              className="flex min-h-[52px] items-center gap-2 bg-background"
             >
               <PlayerChip id={p.from_player_id} name={nameOf(p.from_player_id)} size={26} />
               <span className="font-medium">{nameOf(p.from_player_id)}</span>
-              <ArrowRight className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+              <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
               <PlayerChip id={p.to_player_id} name={nameOf(p.to_player_id)} size={26} />
               <span className="font-medium">{nameOf(p.to_player_id)}</span>
-              <span className="ml-auto font-semibold tabular-nums text-gold">{formatCurrency(Number(p.amount), currency)}</span>
+              <span className="ml-auto font-semibold tabular-nums">{formatCurrency(Number(p.amount), currency)}</span>
               <Button
                 variant="ghost"
                 size="icon"
@@ -331,12 +347,12 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
         )}
       </section>
 
-      <p className="flex items-center gap-1.5 px-1 text-xs text-muted-foreground">
-        <Radio className="h-3 w-3 text-success" aria-hidden="true" />
+      <p className="flex items-center gap-1.5 pb-3 pt-8 text-sm text-muted-foreground">
+        <Radio className="h-4 w-4 shrink-0" aria-hidden="true" />
         Every tap saves instantly. Close the app and pick up where you left off.
       </p>
 
-      <div className="sticky bottom-0 z-10 -mx-1 rounded-2xl border border-border/70 bg-[hsl(var(--popover)/0.92)] p-2.5 shadow-[0_16px_40px_-16px_hsl(0_0%_0%/0.95)] backdrop-blur-xl ">
+      <div className="action-bar">
         <Button
           size="lg"
           className="w-full"
@@ -371,7 +387,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               value={customAmount}
               onChange={e => setCustomAmount(e.target.value)}
               autoFocus
-              className="h-14 text-center font-display text-3xl tabular-nums"
+              className="h-14 text-center text-3xl font-bold tracking-tight tabular-nums"
             />
           </div>
           <DialogFooter className="flex-col gap-2 sm:flex-col">
@@ -379,7 +395,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               size="lg"
               className="w-full"
               disabled={!customAmount}
-              onClick={() => { if (customFor) addBuyIn(customFor.id, parseFloat(customAmount) || 0); setCustomFor(null); }}
+              onClick={() => { if (customFor) topUp(customFor.id, parseFloat(customAmount) || 0); setCustomFor(null); }}
             >
               Add to buy-in
             </Button>
@@ -418,7 +434,7 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
               value={cashOutAmount}
               onChange={e => setCashOutAmount(e.target.value)}
               autoFocus
-              className="h-14 text-center font-display text-3xl tabular-nums"
+              className="h-14 text-center text-3xl font-bold tracking-tight tabular-nums"
             />
             <p className="text-xs text-muted-foreground">
               Locks their result. You can edit it until the session ends.
@@ -492,6 +508,6 @@ export function TrackerView({ controller }: { controller: LiveGameController }) 
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </GoldPage>
   );
 }

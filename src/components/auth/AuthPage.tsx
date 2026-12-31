@@ -47,7 +47,7 @@ function Field({ id, label, error, children }: { id: string; label: string; erro
 function FormError({ message }: { message: string | null }) {
   if (!message) return null;
   return (
-    <p role="alert" className="rounded-xl border border-destructive/40 bg-destructive/10 px-3.5 py-3 text-sm text-destructive">
+    <p role="alert" className="text-sm font-medium text-destructive">
       {message}
     </p>
   );
@@ -221,7 +221,7 @@ export function AuthPage() {
     return (
       <AuthScreen eyebrow="Welcome back" headline={<>Track every hand.<br />Settle every debt.</>}>
         {confirmEmail && (
-          <div role="status" className="mb-6 flex gap-3 rounded-xl border border-gold/35 bg-gold/[0.07] p-3.5 text-sm">
+          <div role="status" className="surface mb-6 flex gap-3 p-4 text-sm">
             <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-gold" aria-hidden="true" />
             <p>
               <span className="font-semibold">Check your inbox.</span>{' '}
@@ -309,14 +309,14 @@ export function AuthPage() {
               aria-describedby={fieldError?.id === 'signup-password' ? 'signup-password-error signup-password-hint' : 'signup-password-hint'}
               aria-invalid={fieldError?.id === 'signup-password' || undefined}
             />
-            <p id="signup-password-hint" className="text-xs text-muted-foreground">At least 6 characters.</p>
+            <p id="signup-password-hint" className="text-sm text-muted-foreground">At least 6 characters.</p>
           </Field>
           <FormError message={formError} />
           <Button type="submit" size="lg" className="w-full" disabled={loading}>
             {loading && <Loader2 className="animate-spin" />}
             Create account
           </Button>
-          <p className="text-center text-xs text-muted-foreground">
+          <p className="text-center text-sm text-muted-foreground">
             By creating an account you agree to how we handle your data in our{' '}
             <Link to="/privacy" className="underline underline-offset-2 hover:text-foreground">privacy policy</Link>.
           </p>
@@ -346,7 +346,7 @@ export function AuthPage() {
             aria-describedby={fieldError?.id === 'forgot-email' ? 'forgot-email-error forgot-email-hint' : 'forgot-email-hint'}
             aria-invalid={fieldError?.id === 'forgot-email' || undefined}
           />
-          <p id="forgot-email-hint" className="text-xs text-muted-foreground">We'll send a reset link straight to your inbox.</p>
+          <p id="forgot-email-hint" className="text-sm text-muted-foreground">We'll send a reset link straight to your inbox.</p>
         </Field>
         <FormError message={formError} />
         <Button type="submit" size="lg" className="w-full" disabled={loading}>

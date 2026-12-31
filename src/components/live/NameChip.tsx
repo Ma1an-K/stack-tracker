@@ -12,8 +12,8 @@ export function NameChip({ on, onClick, children, disabled, playerId }: { /** Sh
       disabled={disabled}
       aria-pressed={on}
       className={cn(
-        'pressable inline-flex h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40',
-        on ? 'gold-fill border-transparent text-primary-foreground' : 'border-border/80 bg-secondary/70 hover:border-gold/40 hover:bg-accent'
+        'pressable inline-flex h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40',
+        on ? 'gold-fill' : 'bg-secondary hover:bg-accent'
       )}
     >
       {playerId && <PlayerChip id={playerId} size={30} className="-ml-2.5" />}
